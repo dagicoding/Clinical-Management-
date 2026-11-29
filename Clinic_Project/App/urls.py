@@ -13,6 +13,7 @@ urlpatterns = [
     path('visit-complete/<int:visit_id>/', views.complete_visit, name = 'completeVisit'),
     path('doctor/treatPatient/<int:visit_id>/', views.treat_patient, name = 'treatPatient'),
     path('doctor/clinicalNote/<int:visit_id>/', views.clinicalNote  , name = 'clinicalNote'),
+    path('doctor/clinicalNote/<int:visit_id>/add-complaint/',views.add_complaint,name='add_complaint'),
     path('doctor/certificate/<int:visit_id>/', views.certificateView, name = 'certificate'),
     path('doctor/certificatePrint/<int:visit_id>/', views.certificatePrint, name = 'certificatePrint'),
     path('doctor/labrequest/<int:visit_id>/', views.labRequest, name = 'labRequest'),

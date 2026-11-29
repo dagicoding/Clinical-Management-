@@ -81,21 +81,10 @@ class VitalSigns(models.Model):
 
 class ClinicalNote(models.Model):
     visit = models.OneToOneField(Visit, on_delete=models.CASCADE , related_name='clinical_note')
-    complaints = [
-        ('fever' , 'Fever'),
-        ('headache' , 'Headache'),
-        ('sweating' , 'Sweating'),
-        ('join pain' , 'Join Pain'),
-        ('back pain' , 'Back Pain'),
-        ('vomiting' , 'Vomiting'),
-        ('nausea' , 'Nausea'),
-        ('shivering' , 'Shivering'),
-        ('chills' , 'Chills'),
-    ]
-    Chife_complaint = models.CharField(choices=complaints)
-    physical_examination = models.TextField()
-    assessment = models.TextField()
-    plan = models.TextField()
+    Chief_complaint = models.TextField()
+    physical_examination = models.TextField(default='')
+    assessment = models.TextField(default='')
+    plan = models.TextField(default='checked')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

@@ -25,11 +25,42 @@ class VitalSignForm(forms.ModelForm):
         model = VitalSigns
         fields =['weight','temprature','blood_pressure','pulse','respiratory']
 
-
 class ClinicalNoteForm(forms.ModelForm):
+
+    complaints = [
+        ('fever', 'Fever'),
+        ('headache', 'Headache'),
+        ('sweating', 'Sweating'),
+        ('joint pain', 'Joint Pain'),
+        ('back pain', 'Back Pain'),
+        ('vomiting', 'Vomiting'),
+        ('nausea', 'Nausea'),
+        ('shivering', 'Shivering'),
+        ('chills', 'Chills'),
+    ]
+
+    selected_complaints = forms.ChoiceField(
+        choices=complaints,
+        required=False
+    )
+
     class Meta:
         model = ClinicalNote
-        fields = ['Chife_complaint','physical_examination','assessment','plan']
+
+        fields = [
+            'Chief_complaint',
+            'physical_examination',
+            'assessment',
+            'plan'
+        ]
+        widgets = {
+            'Chief_complaint': forms.Textarea(attrs={'rows': 4, 'cols': 50}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['Chief_complaint'].required = False
 
 class LabResultForm(forms.ModelForm):
     class Meta:

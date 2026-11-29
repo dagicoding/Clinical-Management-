@@ -109,7 +109,7 @@ def medicationconfirm(request, visit_id):
                     amount=medication.price,
                     status='paid')
         
-        visit.status = 'compeleted'
+        visit.status = 'completed'
         medication.status = 'paid'
         medication.save()
         visit.save()
@@ -169,31 +169,68 @@ def complete_visit(request, visit_id):
 
 
 def clinicalNote(request, visit_id):
-    visit = Visit.objects.get(id=visit_id,status='doctor')
+    visit = get_object_or_404(Visit,id=visit_id,status='doctor')
+
+    if hasattr(visit, 'clinical_note'):
+        clinical_note = visit.clinical_note
+    else:
+        clinical_note = None
+
+    session_key = f'complaints_{visit_id}'
+    selected_complaints = request.session.get(session_key,[])
+
+    if not selected_complaints and clinical_note:
+        if clinical_note.Chief_complaint:
+
+            selected_complaints = [
+                complaint.strip()
+                for complaint in clinical_note.Chief_complaint.split(',')
+            ]
+
+            request.session[session_key] = selected_complaints
+
+    initial_data = {}
+    if selected_complaints:
+        initial_data['Chief_complaint'] = ', '.join(selected_complaints)
 
     if request.method == "POST":
-
-        if hasattr(visit, 'clinical_note'):
-            form = ClinicalNoteForm(request.POST,instance=visit.clinical_note)
+        if clinical_note:
+            form = ClinicalNoteForm(request.POST,instance=clinical_note)
         else:
             form = ClinicalNoteForm(request.POST)
 
         if form.is_valid():
             clinical_note = form.save(commit=False)
             clinical_note.visit = visit
+            clinical_note.Chief_complaint = form.cleaned_data.get('Chief_complaint', '').strip()
+
             clinical_note.save()
-
+            request.session.pop(session_key, None)
             return redirect('treatPatient',visit_id=visit.id)
+
     else:
-
-        if hasattr(visit, 'clinical_note'):
-            form = ClinicalNoteForm(instance=visit.clinical_note)
+        if clinical_note:
+            form = ClinicalNoteForm(instance=clinical_note,initial=initial_data)
         else:
-            form = ClinicalNoteForm()
+            form = ClinicalNoteForm(initial=initial_data)
+    context = {
+        'form': form,
+        'visit': visit,
+        'selected_complaints': selected_complaints,
+    }
 
-    context = {'form': form,'visit': visit}
     return render(request,'doctor/clinicalNote.html',context)
 
+def add_complaint(request, visit_id):
+    if request.method == 'POST':
+        complaint = request.POST.get('complaint')
+        if complaint:
+            complaints = request.session.get(f'complaints_{visit_id}',[])
+
+            complaints.append(complaint)
+            request.session[f'complaints_{visit_id}'] = complaints
+
+    return redirect('clinicalNote',visit_id=visit_id)
 
 def labRequest(request, visit_id):
 
@@ -455,10 +492,10 @@ def medicationView(request, visit_id):
 
 def certificateView(request, visit_id):
     visit = Visit.objects.get(id=visit_id,status='doctor')
-    certificate = Certificate.objects.get(visit = visit)
+    
     
     if request.method == "POST":
-    
+            
             if hasattr(visit, 'certificate'):
                 form = CertificateForm(request.POST,instance=visit.certificate)
             else:
@@ -477,13 +514,14 @@ def certificateView(request, visit_id):
             else:
                 form = CertificateForm()
     
-    context = {'form': form,'visit': visit, 'certificate' : certificate}
+    context = {'form': form,'visit': visit}
     return render(request,'doctor/certificate.html',context)
 
 def certificatePrint(request, visit_id):
     visit = Visit.objects.get(id = visit_id)
+    certificate = Certificate.objects.get(visit = visit)
 
-    context = {'visit' : visit}
+    context = {'visit' : visit, 'certificate' : certificate}
     return render(request, 'doctor/certificateprint.html', context)
     
 
