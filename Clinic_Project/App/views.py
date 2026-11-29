@@ -1,8 +1,8 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from itertools import groupby
 from django.utils import timezone
-from itertools import groupby
-
+from django.db.models import Sum
+from decimal import Decimal
 from . models import *
 from . forms import *
 
@@ -526,3 +526,59 @@ def certificatePrint(request, visit_id):
     
 
         
+
+
+#Admin views 
+
+def reports(request):
+    today = timezone.localdate()
+    selected_date = request.GET.get('date')
+
+    if selected_date:
+        try:
+            selected_date = timezone.datetime.strptime(selected_date,'%Y-%m-%d').date()
+        except ValueError:
+            selected_date = today
+    else:
+        selected_date = today
+
+    today = timezone.localdate()
+    daily_visits = Visit.objects.filter(visit_date__date = selected_date).count()
+    monthly_visits = Visit.objects.filter(visit_date__year = selected_date.year, visit_date__month = selected_date.month).count()
+    total_visits = Visit.objects.count()
+    daily_income = Payment.objects.filter(payment_date__date = selected_date, status = 'paid').aggregate(total = Sum('amount'))['total'] or Decimal('0.00')
+    monthly_income = Payment.objects.filter(payment_date__year = selected_date.year, payment_date__month = selected_date.month, status = 'paid').aggregate(total = Sum('amount'))['total'] or Decimal('0.00')
+
+    context = {'today' : today, 
+               'selected_date' : selected_date,
+               'daily_visits' : daily_visits,
+               'monthly_visits' : monthly_visits,
+               'total_visits' : total_visits,
+               'daily_income' : daily_income,
+               'monthly_income' : monthly_income,
+               }
+    return render(request, 'admin/reports.html', context)
+
+def labrtestSetting(request):
+    labtests = LabTest.objects.all()
+
+    if request.method == "POST":
+        form = LabtestForm(request.POST)
+        if form.is_valid():
+            form.save()
+        return redirect('labrtestSetting')
+    else:
+        form = LabtestForm()
+
+    context = {'form' : form, 'labtests' : labtests}
+    return render(request, 'admin/labrtestSetting.html', context)
+
+def labtestUpdate(request , labtest_id):
+    labtest = LabTest.objects.get(id = labtest_id)
+    if request.method == "POST":
+        labtest.name = request.POST.get('name')
+        labtest.price = request.POST.get('price')
+        labtest.reference_number = request.POST.get('reference_number')
+        labtest.save()
+
+    return redirect('labrtestSetting')

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab request Setting</title>
+</head>
+<body>
+     <a href="{% url 'reports' %}">Reports</a>
+    <a href="{% url 'labrtestSetting' %}">Lab Test Setting</a>
+
+    <div class="row">
+        <div class="col-6">
+            <h1>Lab Test setting </h1>
+            <form method = "POST">
+                {% csrf_token %}
+                {{form.as_p}}
+                <button>Register</button>
+            </form> 
+        </div>
+            
+        <div class="col-6">
+            <h2>Add new category</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <h1>Edit lab Test Price</h1>
+        <table border="1" width="100%" style="border-collapse: collapse; text-align:center; padding:10px;">
+            <thead border width="100%">
+                <th>Lab Test</th>
+                <th>Price</th>
+                <th>Reference Value</th>
+                <th>Action</th>
+            </thead>
+            <tbody>
+                {% for labtest in labtests %}
+                    <tr>
+                        <form action="{% url 'labtestUpdate' labtest.id %}" method="POST">
+                            {% csrf_token %}
+                        <td>
+                            <input type="text" name="name" value="{{labtest.name}}">
+                        </td>
+                        <td>
+                            <input type="number" name="price" value="{{labtest.price}}">
+                        </td>
+                        <td>
+                            <input type="text" name="reference_number" value="{{labtest.reference_number}}">
+                        </td>
+                        <td><button type='submit'>Update</button></td>
+                        </form>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+
+    
+    
+</body>
+</html>

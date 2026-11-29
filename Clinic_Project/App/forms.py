@@ -88,3 +88,8 @@ class CertificateForm(forms.ModelForm):
     class Meta:
         model = Certificate
         fields = ['diagnosis','doctors_recommendation','days_of_rest']
+
+class LabtestForm(forms.ModelForm):
+    class Meta:
+        model = LabTest
+        fields = ['category', 'name', 'price', 'reference_number']

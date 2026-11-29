@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports</title>
+</head>
+<body>
+    <a href="{% url 'reports' %}">Reports</a>
+    <a href="{% url 'labrtestSetting' %}">Lab Test Setting</a>
+    <br>
+    <hr>
+    <br>
+    <form method="GET">
+    <label>Select Date:</label>
+    <input
+        type="date"
+        name="date"
+        value="{{ selected_date|date:'Y-m-d' }}"
+        required>
+
+    <button type="submit">Load Report</button>
+    <a href="{% url 'reports' %}">Reset</a>
+</form>
+
+
+    <h5>Date: {{selected_date|date:"D M d Y"}}</h5>
+    <h4>Daily visits: {{daily_visits}}</h4>
+    <h4>Monthly visits: {{monthly_visits}}</h4>
+    <h4>Total visits: {{total_visits}}</h4>
+    <h4>Daily Income: {{daily_income}}</h4>
+    <h4>Monthly Income: {{monthly_income}}</h4>
+
+    
+    
+</body>
+</html>

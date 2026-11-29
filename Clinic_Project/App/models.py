@@ -101,7 +101,7 @@ class LabTest(models.Model):
     ]
     category = models.CharField(choices=CATEGORY_CHOICES)
     name = models.CharField(max_length=200)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(max_digits=10, decimal_places=0)
     reference_number = models.CharField()
 
     def __str__(self):
