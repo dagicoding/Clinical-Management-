@@ -93,3 +93,8 @@ class LabtestForm(forms.ModelForm):
     class Meta:
         model = LabTest
         fields = ['category', 'name', 'price', 'reference_number']
+
+class LabCategoryForm(forms.ModelForm):
+    class Meta: 
+        model = LabCategory
+        fields = ['name']

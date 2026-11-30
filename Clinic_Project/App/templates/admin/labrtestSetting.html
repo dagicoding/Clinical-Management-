@@ -6,8 +6,10 @@
     <title>Lab request Setting</title>
 </head>
 <body>
-     <a href="{% url 'reports' %}">Reports</a>
+    <a href="{% url 'reports' %}">Reports</a>
     <a href="{% url 'labrtestSetting' %}">Lab Test Setting</a>
+    <a href="{% url 'payments' %}">payments</a>
+    <a href="{% url 'patientHistory' %}">Patient History</a>
 
     <div class="row">
         <div class="col-6">
@@ -21,6 +23,12 @@
             
         <div class="col-6">
             <h2>Add new category</h2>
+            <form method = "POST">
+                {% csrf_token %}
+                <h3>Lab Test Category</h3>
+                <input type="text" name = 'name'>
+                <button type = "sumbit">Register  Category</button>
+            </form>
         </div>
     </div>
 

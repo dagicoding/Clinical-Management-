@@ -12,10 +12,9 @@ def register_patient(request):
     if request.method == "POST":
         form = PatientForm(request.POST)
         if form.is_valid():
-            
+
             patient = form.save()
             Visit.objects.create(patient=patient,status = 'nurse')
-
             Payment.objects.create(patient=patient, payment_type ='card', amount = servicefee.amount, status = 'paid')
 
             return redirect('patient_register')
@@ -566,11 +565,17 @@ def labrtestSetting(request):
         form = LabtestForm(request.POST)
         if form.is_valid():
             form.save()
+
+        category = LabCategoryForm(request.POST)
+        if category.is_valid():
+            category.save()
+
         return redirect('labrtestSetting')
     else:
         form = LabtestForm()
+        category = LabCategoryForm()
 
-    context = {'form' : form, 'labtests' : labtests}
+    context = {'form' : form, 'labtests' : labtests, 'category' : category}
     return render(request, 'admin/labrtestSetting.html', context)
 
 def labtestUpdate(request , labtest_id):
@@ -582,3 +587,59 @@ def labtestUpdate(request , labtest_id):
         labtest.save()
 
     return redirect('labrtestSetting')
+
+from django.db.models import Sum
+from decimal import Decimal
+from datetime import datetime
+
+def payments(request):
+    selected_date = request.GET.get('date')
+    payments = Payment.objects.filter(status='paid').select_related('patient').order_by('-payment_date')
+    if selected_date:
+        try:
+            selected_date = datetime.strptime(selected_date,'%Y-%m-%d').date()
+            payments = payments.filter(payment_date__date=selected_date)
+            
+        except ValueError:
+            selected_date = None
+
+    total = payments.aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+
+    context = {
+        'payments': payments,
+        'total': total,
+        'selected_date': selected_date,
+    }
+    return render(request,'admin/payments.html',context)
+
+from datetime import datetime
+from django.db.models import Q
+
+def patientHistory(request):
+    visits = Visit.objects.select_related('patient').all()
+    selected_date = request.GET.get('date')
+    search = request.GET.get('search', '').strip()
+
+    if selected_date:
+        try:
+            selected_date = datetime.strptime(selected_date,'%Y-%m-%d').date()
+            visits = visits.filter(visit_date__date=selected_date)
+
+        except ValueError:
+            selected_date = None
+
+    if search:
+        visits = visits.filter(
+            Q(patient__name__icontains=search) |
+            Q(patient__phone__icontains=search) |
+            Q(patient__card_number__endswith=search))
+
+    visits = visits.order_by('-visit_date')
+    context = {
+        'selected_date': selected_date,
+        'search': search,
+        'visits': visits,
+    }
+    return render(request,'admin/patienthistory.html',context)
+
+

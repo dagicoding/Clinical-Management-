@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient History</title>
+</head>
+<body>
+    <a href="{% url 'reports' %}">Reports</a>
+    <a href="{% url 'labrtestSetting' %}">Lab Test Setting</a>
+    <a href="{% url 'payments' %}">payments</a>
+    <a href="{% url 'patientHistory' %}">Patient History</a>
+    <br><br>
+<form method="GET">
+    <label>Visit Date:</label>
+    <input
+        type="date"
+        name="date"
+        value="{% if selected_date %}{{ selected_date|date:'Y-m-d' }}{% endif %}">
+    <button type="submit">Load</button>
+    <label>Patient Search:</label>
+    <input
+        type="text"
+        name="search"
+        placeholder="Name, phone or card number"
+        value="{{ search }}">
+    <button type="submit">Search</button>
+</form>
+
+    <div class="content" style="display: flex; flex-wrap: wrap; gap: 10px; padding: 20px;">
+    {% for visit in visits  %}
+        <div class="form-group" style="padding: 10px; text-align: center; border: 1px solid black;">
+            <h5>Patient Name</h5>
+            <h3>{{visit.patient.name}}</h3>
+            <button>View detail</button>
+        </div>
+{% empty %}
+    <p>no record found!</p>
+{% endfor %}
+ </div>
+
+
+    
+</body>
+</html>

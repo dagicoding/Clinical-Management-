@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 class Patient(models.Model):
     name = models.CharField(max_length=100)
@@ -13,15 +14,25 @@ class Patient(models.Model):
     city = models.CharField(max_length=50)
     phone = models.CharField(max_length=20)
     emergency_contact = models.CharField(max_length=20)
+    card_number = models.CharField(max_length=30,unique=True,blank=True)
     date_registered = models.DateTimeField(auto_now_add=True)
 
+    def save(self, *args, **kwargs):
+
+        if not self.pk:
+            super().save(*args, **kwargs)
+            today = timezone.localdate()
+            self.card_number = (f"ELR-{today.strftime('%Y')}-{self.id:03d}")
+            super().save(update_fields=['card_number'])
+        else:
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
 
 class Payment(models.Model):
     patient = models.ForeignKey(Patient ,on_delete=models.CASCADE)
-    amount = models.DecimalField(max_digits=10 , decimal_places=2)  
+    amount = models.DecimalField(max_digits=10 , decimal_places=0)  
     PAYMENT_TYPES = [
         ('card' , 'card'),
         ('lab' , 'Lab'),
@@ -91,15 +102,15 @@ class ClinicalNote(models.Model):
         return f"clinical note - {self.visit.patient.name}"
 
 # admin Lab test
+class LabCategory(models.Model):
+    name = models.CharField(max_length=100,unique=True)
+
+    def __str__(self):
+        return self.name
+
+
 class LabTest(models.Model):
-    CATEGORY_CHOICES = [
-        ('hematology', 'Hematology'),
-        ('chemistry', 'Clinical Chemistry'),
-        ('microbiology', 'Microbiology'),
-        ('parasitology', 'Parasitology'),
-        ('other', 'Other'),
-    ]
-    category = models.CharField(choices=CATEGORY_CHOICES)
+    category = models.ForeignKey(LabCategory, on_delete=models.PROTECT, related_name='lab_tests')
     name = models.CharField(max_length=200)
     price = models.DecimalField(max_digits=10, decimal_places=0)
     reference_number = models.CharField()
