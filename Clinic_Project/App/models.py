@@ -168,10 +168,12 @@ class Medication(models.Model):
     medication_name = models.CharField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
     status_choice = [('not_paid' , 'Not Paid'), ('paid' ,'Paid')]
-    status = models.CharField(max_length=10, default='Not Paid')
+    status = models.CharField(max_length=10, default='not_paid')
+    is_administered = models.BooleanField(default=False)
+    requested_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.medication_name
+        return f'{self.visit.patient.name} - {self.medication_name}'
 
 
 class Certificate(models.Model):

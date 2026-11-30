@@ -3,6 +3,7 @@ from itertools import groupby
 from django.utils import timezone
 from django.db.models import Sum
 from decimal import Decimal
+from operator import attrgetter
 from . models import *
 from . forms import *
 
@@ -116,10 +117,42 @@ def medicationconfirm(request, visit_id):
         return redirect('medicationPayList')
 
 
+def nurseOnVisit(request):
+    visits = Visit.objects.filter(status='completed') 
+    medications = Medication.objects.filter(visit__in=visits,status='paid', is_administered = False)
 
-def nurse_visits(request):
+    selected_visit_id = request.GET.get('visit_id')
+    meds = None
+
+    if selected_visit_id:
+        meds = Medication.objects.filter(
+            visit_id=selected_visit_id,
+            status='paid'
+        )
+
+    context = {
+        'visits': visits,
+        'medications': medications,
+        'meds': meds,
+        'selected_visit_id': selected_visit_id,
+    }
+
+    return render(request, 'nurse/onvisit.html', context)
+
+def administer(request, medication_id):
+    medication = Medication.objects.get(id = medication_id,status='paid', is_administered = False)
+
+    if request.method == "POST":
+        medication.is_administered = True
+        medication.save(update_fields=['is_administered'])
+
+    return redirect('nurseOnVisit')
+
+
+
+def nurseNewPatient(request):
     visits = Visit.objects.filter(status = 'nurse',).select_related('patient').order_by('visit_date')
-    return render(request, 'nurse/onvisit.html',{'visits' : visits})
+    return render(request, 'nurse/newpatient.html',{'visits' : visits})
 
 def vital_signs(request, visit_id):
     visit = Visit.objects.get(id = visit_id , status = 'nurse')
@@ -134,7 +167,7 @@ def vital_signs(request, visit_id):
             visit.status = 'doctor'
             visit.save()
 
-        return redirect('nurseOnVisit')
+        return redirect('nurseNewPatient')
     
     else:
         form = VitalSignForm()
@@ -645,23 +678,94 @@ def patientHistory(request):
 
 
 def patientDetail(request, visit_id):
-    visit = Visit.objects.get(id = visit_id)
-    vitalsigns = VitalSigns.objects.filter(visit = visit)
-    clinicalnotes = ClinicalNote.objects.filter(visit = visit)
-    labresults = LabResult.objects.filter(lab_request__visit=visit).select_related('lab_request','lab_request__lab_test')
-    prescriptions = Prescription.objects.filter(visit = visit)
-    medications = Medication.objects.filter(visit = visit)
-    certificates = Certificate.objects.filter(visit = visit)
 
-    context = {'visit' : visit,
-               'vitalsigns' : vitalsigns,
-               'clinicalnotes' : clinicalnotes,
-               'labresults' : labresults,
-               'prescriptions' : prescriptions,
-               'medications' : medications,
-               'certificates' : certificates,
-               }
-    return render(request, 'admin/patientDetail.html', context)
+    visit = Visit.objects.get(id=visit_id)
 
+    vitalsigns = VitalSigns.objects.filter(
+        visit=visit
+    )
+
+    clinicalnotes = ClinicalNote.objects.filter(
+        visit=visit
+    )
+
+    labrequests = LabRequest.objects.filter(
+        visit=visit
+    )
+
+    labresults = LabResult.objects.filter(
+        lab_request__visit=visit
+    ).select_related(
+        'lab_request',
+        'lab_request__lab_test'
+    ).order_by(
+        'lab_request__request_group'
+    )
+
+    prescriptions = Prescription.objects.filter(
+        visit=visit
+    ).select_related(
+        'prescription_template'
+    ).order_by(
+        'prescription_group'
+    )
+
+    medications = Medication.objects.filter(
+        visit=visit, status = 'paid'
+    )
+
+    certificates = Certificate.objects.filter(
+        visit=visit
+    )
+
+    # -------------------------
+    # GROUP LAB RESULTS
+    # -------------------------
+
+    lab_result_groups = []
+
+    for group, results in groupby(
+        labresults,
+        key=attrgetter('lab_request.request_group')
+    ):
+        lab_result_groups.append({
+            'group': group,
+            'results': list(results)
+        })
+
+    # -------------------------
+    # GROUP PRESCRIPTIONS
+    # -------------------------
+
+    prescription_groups = []
+
+    for group, prescriptions_group in groupby(
+        prescriptions,
+        key=attrgetter('prescription_group')
+    ):
+        prescription_groups.append({
+            'group': group,
+            'prescriptions': list(prescriptions_group)
+        })
+
+    context = {
+        'visit': visit,
+        'vitalsigns': vitalsigns,
+        'clinicalnotes': clinicalnotes,
+        'labrequests': labrequests,
+
+        'lab_result_groups': lab_result_groups,
+
+        'prescription_groups': prescription_groups,
+
+        'medications': medications,
+        'certificates': certificates,
+    }
+
+    return render(
+        request,
+        'admin/patientDetail.html',
+        context
+    )
 
 

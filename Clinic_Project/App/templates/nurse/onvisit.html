@@ -3,21 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>nurse</title>
+    <title>nurse - onvisit</title>
 </head>
 <body>
-
-    <h1>Hi, nurse</h1>
-    {% for visit in visits  %}
-    <div class="form-group">
-        <h3>{{visit.patient.name}}</h3>
-        <a href="{% url 'nurseVital' visit.id %}">Treat Patient</a>
+    <a href="{% url 'nurseNewPatient' %}">New Patient</a>
+    <a href="{% url 'nurseOnVisit'  %}">On Visit</a>
+    <br><br>
+    <h1>Hi, nures</h1> 
+    <div class="content" style="display: flex; flex-wrap: wrap; gap: 10px;">
+        {% for medication in medications  %}
+            <div class="form-group" style="border:1px solid black; padding:10px; width:200px;">
+                <p>{{medication.visit.patient.name}}</p>
+                <a href="?visit_id={{ medication.visit.id }}">View Medication</a>
+            </div>
+        {% endfor %}
     </div>
-    {% empty %}
-        <h4>no visits</h4>
-    {% endfor %}
-    
 
+    <div class="information">
+        {% for med in meds  %}
+            <p>patient name: {{med.visit.patient.name}}</p>
+            <p>medication : {{med.medication_name}}</p>
+            <form action="{% url 'administer' med.id %}" method = "POST">
+                {% csrf_token %}
+                <button type='submit'>Administer</button>
+            </form>
+        {% endfor %}
+    </div>
     
 </body>
 </html>

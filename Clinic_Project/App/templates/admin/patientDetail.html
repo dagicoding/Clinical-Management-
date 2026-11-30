@@ -23,7 +23,7 @@
             flex-direction: column;
             border: 1px solid black;
             padding: 10px;
-            width: 300px;
+            width: 350px;
         }
 
         .form-group label {
@@ -65,71 +65,21 @@
 
 <body>
 
-<h1>
-    Patient history for : {{ visit.patient.card_number }}
-</h1>
-
-<p>
-    Last visit: {{ visit.visit_date|naturaltime }}
-</p>
-
+<h1>Patient history for : {{ visit.patient.card_number }}<button>{{visit.status}}</button></h1> 
+<p>Last visit: {{ visit.visit_date|naturaltime }}</p>
 
 <div class="info">
-
-    <!-- ========================= -->
-    <!-- PATIENT INFO -->
-    <!-- ========================= -->
-
     <div class="form-group">
-
         <h3>Patient Info</h3>
-
-        <label>
-            <b>Patient Name:</b>
-            {{ visit.patient.name }}
-        </label>
-
-        <label>
-            <b>DOB:</b>
-            {{ visit.patient.date_of_birth }}
-        </label>
-
-        <label>
-            <b>Sex:</b>
-            {{ visit.patient.sex }}
-        </label>
-
-        <label>
-            <b>Allergy:</b>
-            {{ visit.patient.allergy }}
-        </label>
-
-        <label>
-            <b>City:</b>
-            {{ visit.patient.city }}
-        </label>
-
-        <label>
-            <b>Zone:</b>
-            {{ visit.patient.zone }}
-        </label>
-
-        <label>
-            <b>Phone:</b>
-            {{ visit.patient.phone }}
-        </label>
-
-        <label>
-            <b>Emergency Contact:</b>
-            {{ visit.patient.emergency_contact }}
-        </label>
-
+        <label><b>Patient Name:</b>{{ visit.patient.name }}</label>
+        <label><b>DOB:</b>{{ visit.patient.date_of_birth }}</label>
+        <label><b>Sex:</b>{{ visit.patient.sex }}</label>
+        <label><b>Allergy:</b>{{ visit.patient.allergy }}</label>
+        <label><b>City:</b>{{ visit.patient.city }}</label>
+        <label><b>Zone:</b>{{ visit.patient.zone }}</label>
+        <label><b>Phone:</b>{{ visit.patient.phone }}</label>
+        <label><b>Emergency Contact:</b>{{ visit.patient.emergency_contact }}</label>
     </div>
-
-
-    <!-- ========================= -->
-    <!-- VITAL SIGNS -->
-    <!-- ========================= -->
 
     <div class="form-group">
 
@@ -137,327 +87,118 @@
 
         {% for vitalsign in vitalsigns %}
 
-            <label>
-                <b>Weight:</b>
-                {{ vitalsign.weight }} Kg
-            </label>
-
-            <label>
-                <b>Temperature:</b>
-                {{ vitalsign.temprature }}
-            </label>
-
-            <label>
-                <b>Blood Pressure:</b>
-                {{ vitalsign.blood_pressure }}
-            </label>
-
-            <label>
-                <b>Pulse:</b>
-                {{ vitalsign.pulse }}
-            </label>
-
-            <label>
-                <b>Respiratory:</b>
-                {{ vitalsign.respiratory }}
-            </label>
-
+            <label><b>Weight:</b>{{ vitalsign.weight }} Kg</label>
+            <label><b>Temperature:</b>{{ vitalsign.temprature }}</label>
+            <label><b>Blood Pressure:</b>{{ vitalsign.blood_pressure }}</label>
+            <label><b>Pulse:</b>{{ vitalsign.pulse }}</label>
+            <label><b>Respiratory:</b>{{ vitalsign.respiratory }}</label>
         {% empty %}
-
             <p>No record found!</p>
-
         {% endfor %}
-
     </div>
 
-
-    <!-- ========================= -->
-    <!-- CLINICAL NOTE -->
-    <!-- ========================= -->
-
     <div class="form-group">
-
         <h3>Clinical Form</h3>
 
         {% for clinicalnote in clinicalnotes %}
 
-            <label>
-                <b>Chief Complaint:</b>
-                {{ clinicalnote.Chief_complaint }}
-            </label>
-
-            <label>
-                <b>Physical Examination:</b>
-                {{ clinicalnote.physical_examination }}
-            </label>
-
-            <label>
-                <b>Assessment:</b>
-                {{ clinicalnote.assessment }}
-            </label>
-
-            <label>
-                <b>Plan:</b>
-                {{ clinicalnote.plan }}
-            </label>
-
+            <label><b>Chief Complaint:</b>{{ clinicalnote.Chief_complaint }}</label>
+            <label><b>Physical Examination:</b>{{ clinicalnote.physical_examination }}</label>
+            <label><b>Assessment:</b>{{ clinicalnote.assessment }}</label>
+            <label><b>Plan:</b>{{ clinicalnote.plan }}</label>
         {% empty %}
-
             <p>No record found!</p>
-
         {% endfor %}
-
     </div>
-
-
-
-    <!-- ========================= -->
-    <!-- LAB RESULT -->
-    <!-- ========================= -->
-
     <div class="form-group">
-
-        <h3>Lab Result</h3>
-
-        <button
-            type="button"
-            class="view-button"
-            onclick="showContent('labResult')"
-        >
-            View
-        </button>
-
-        <div
-            id="labResult"
-            class="content"
-            style="display: none;"
-        >
-
-            {% if labresults %}
-
-                {% for labresult in labresults %}
-
-                    <label>
-                        <b>Test:</b>
-                        {{ labresult.lab_request.lab_test.name }}
-                    </label>
-
-                    <label>
-                        <b>Result:</b>
-                        {{ labresult.result }}
-                    </label>
-
-                    <label>
-                        <b>Status:</b>
-                        {{ labresult.status }}
-                    </label>
-
-                    <label>
-                        <b>Completed:</b>
-                        {{ labresult.completed_at|date:"d M Y H:i" }}
-                    </label>
-
-                    <hr>
-
-                {% endfor %}
-
-            {% else %}
-
-                <p>No lab result found!</p>
-
-            {% endif %}
-
-            <button
-                type="button"
-                class="close-button"
-                onclick="hideContent('labResult')"
-            >
-                Close
-            </button>
-
-        </div>
-
-    </div>
-
-
-    <!-- ========================= -->
-    <!-- PRESCRIPTION -->
-    <!-- ========================= -->
-
-    <div class="form-group">
-
-        <h3>Prescription</h3>
-
-        <button
-            type="button"
-            class="view-button"
-            onclick="showContent('prescription')"
-        >
-            View
-        </button>
-
-        <div
-            id="prescription"
-            class="content"
-            style="display: none;"
-        >
-
-            {% if prescriptions %}
-
-                {% for prescription in prescriptions %}
-
-                    <label>
-                        <b>Prescription:</b>
-                        {{ prescription.prescription_template.name }}
-                    </label>
-
-                    <label>
-                        <b>Prescription Group:</b>
-                        {{ prescription.prescription_group|date:"d M Y H:i" }}
-                    </label>
-
-                    <label>
-                        <b>Prescribed At:</b>
-                        {{ prescription.prescribed_at|date:"d M Y H:i" }}
-                    </label>
-
-                    <hr>
-
-                {% endfor %}
-
-            {% else %}
-
-                <p>No prescription found!</p>
-
-            {% endif %}
-
-            <button
-                type="button"
-                class="close-button"
-                onclick="hideContent('prescription')"
-            >
-                Close
-            </button>
-
-        </div>
-
-    </div>
-
-
-    <!-- ========================= -->
-    <!-- MEDICATION -->
-    <!-- ========================= -->
-
-    <div class="form-group">
-
-        <h3>Medication</h3>
-
-        <button
-            type="button"
-            class="view-button"
-            onclick="showContent('medication')"
-        >
-            View
-        </button>
-
-        <div
-            id="medication"
-            class="content"
-            style="display: none;"
-        >
-
-            {% if medications %}
-
-                {% for medication in medications %}
-
-                    <label>
-                        <b>Medication:</b>
-                        {{ medication.medication_name }}
-                    </label>
-
-                    <label>
-                        <b>Dose:</b>
-                        {{ medication.dose }}
-                    </label>
-
-                    <label>
-                        <b>Frequency:</b>
-                        {{ medication.frequency }}
-                    </label>
-
-                    <label>
-                        <b>Duration:</b>
-                        {{ medication.duration }}
-                    </label>
-
-                    <label>
-                        <b>Instructions:</b>
-                        {{ medication.instructions }}
-                    </label>
-
-                    <hr>
-
-                {% endfor %}
-
-            {% else %}
-
-                <p>No medication found!</p>
-
-            {% endif %}
-
-            <button
-                type="button"
-                class="close-button"
-                onclick="hideContent('medication')"
-            >
-                Close
-            </button>
-
-        </div>
-
-    </div>
-
-
-    <!-- ========================= -->
-    <!-- CERTIFICATE -->
-    <!-- ========================= -->
-
-    <div class="form-group">
-
-        <h3>Certificate</h3>
-
-        {% for certificate in certificates %}
-
-            <label>
-                <b>Diagnosis:</b>
-                {{ certificate.diagnosis }}
-            </label>
-
-            <label>
-                <b>Doctor's Recommendation:</b>
-                {{ certificate.doctors_recommendation }}
-            </label>
-
-            <label>
-                <b>Days of Rest:</b>
-                {{ certificate.days_of_rest }}
-            </label>
-
-            <label>
-                <b>Created:</b>
-                {{ certificate.created_date|date:"d M Y H:i" }}
-            </label>
-
-        {% empty %}
-
-            <p>No certificate found!</p>
-
-        {% endfor %}
-
+    <h3>Lab Result</h3>
+    <button type="button"class="view-button"onclick="showContent('labResult')">View</button>
+    <div id="labResult"class="content"style="display: none;">
+
+        {% if lab_result_groups %}
+            {% for group in lab_result_groups %}
+
+                <h4>{{ group.group|naturaltime}}</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for labresult in group.results %}
+
+                            <tr>
+                                <td>{{ labresult.lab_request.lab_test.name }}</td>
+                                <td>{{ labresult.result }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <hr>
+            {% endfor %}
+        {% else %}
+            <p>No lab result found!</p>
+        {% endif %}
+        <button type="button"class="close-button"onclick="hideContent('labResult')">Close</button>
     </div>
 
 </div>
+    <div class="form-group">
+    <h3>Prescription</h3>
+    <button type="button"class="view-button"onclick="showContent('prescription')">View</button>
+    <div id="prescription"class="content"style="display: none;">
 
+        {% if prescription_groups %}
+            {% for group in prescription_groups %}
+
+                <h4>{{ group.group|naturaltime}}</h4>
+                <b>Prescription:</b>
+                {% for prescription in group.prescriptions %}
+                    <p>{{ prescription.prescription_template.name }}<p>
+                {% endfor %}
+            {% endfor %}
+        {% else %}
+            <p>No prescription found!</p>
+        {% endif %}
+        <br>
+        <button type="button"class="close-button"onclick="hideContent('prescription')">Close</button>
+    </div>
+</div>
+
+    <div class="form-group">
+        <h3>Medication</h3>
+        <button type="button"class="view-button"onclick="showContent('medication')">View</button>
+        <div id="medication"class="content"style="display: none;">
+            {% if medications %}
+                {% for medication in medications %}
+                    <label><b>Medication:</b>{{ medication.medication_name }}</label>
+                    <label>{{ medication.requested_at|naturaltime}}</label>
+                    <hr>
+                {% endfor %}
+            {% else %}
+                <p>No medication found!</p>
+            {% endif %}
+            <button type="button"class="close-button"onclick="hideContent('medication')">Close</button>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <h3>Certificate</h3>
+        {% for certificate in certificates %}
+
+            <label><b>Diagnosis:</b>{{ certificate.diagnosis }}</label>
+            <label><b>Doctor's Recommendation:</b>{{ certificate.doctors_recommendation }}</label>
+            <label><b>Days of Rest:</b>{{ certificate.days_of_rest }}</label>
+            <label>{{ certificate.created_date|naturaltime}}</label>
+        {% empty %}
+            <p>No certificate found!</p>
+        {% endfor %}
+    </div>
+</div>
 
 <script>
 
