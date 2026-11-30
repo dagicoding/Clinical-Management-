@@ -32,7 +32,7 @@
         <div class="form-group" style="padding: 10px; text-align: center; border: 1px solid black;">
             <h5>Patient Name</h5>
             <h3>{{visit.patient.name}}</h3>
-            <button>View detail</button>
+            <a href="{% url 'patientDetail' visit.id %}">View more</a>
         </div>
 {% empty %}
     <p>no record found!</p>

@@ -643,3 +643,25 @@ def patientHistory(request):
     return render(request,'admin/patienthistory.html',context)
 
 
+
+def patientDetail(request, visit_id):
+    visit = Visit.objects.get(id = visit_id)
+    vitalsigns = VitalSigns.objects.filter(visit = visit)
+    clinicalnotes = ClinicalNote.objects.filter(visit = visit)
+    labresults = LabResult.objects.filter(lab_request__visit=visit).select_related('lab_request','lab_request__lab_test')
+    prescriptions = Prescription.objects.filter(visit = visit)
+    medications = Medication.objects.filter(visit = visit)
+    certificates = Certificate.objects.filter(visit = visit)
+
+    context = {'visit' : visit,
+               'vitalsigns' : vitalsigns,
+               'clinicalnotes' : clinicalnotes,
+               'labresults' : labresults,
+               'prescriptions' : prescriptions,
+               'medications' : medications,
+               'certificates' : certificates,
+               }
+    return render(request, 'admin/patientDetail.html', context)
+
+
+
