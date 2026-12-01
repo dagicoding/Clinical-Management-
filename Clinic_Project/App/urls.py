@@ -2,6 +2,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('', views.login_view, name = 'login'),
+    path('logout/', views.logout_view, name='logout'),
     path('register/', views.register_patient, name = 'patient_register'),
     path('paymentlist/', views.lab_payment_list, name = 'lab_payment_list'),
     path('labpayment/<int:visit_id>/',views.lab_payment_detail,name='lab_payment_detail'),
@@ -41,5 +43,8 @@ urlpatterns = [
     path('paymetns/', views.payments, name = 'payments'),
     path('patientHistory/', views.patientHistory, name = 'patientHistory'),
     path('patientDetail/<int:visit_id>/', views.patientDetail, name = 'patientDetail'),
+    path('staff/create/',views.create_staff,name='create_staff'),
+    path('staff/change-password/<int:user_id>/',views.change_staff_password,name='change_staff_password'),
+    path('staff-list/',views.staff_list,name='staff_list'),
 
 ]

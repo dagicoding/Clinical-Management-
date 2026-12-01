@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django import forms
 from . models import *
 
@@ -98,3 +99,35 @@ class LabCategoryForm(forms.ModelForm):
     class Meta: 
         model = LabCategory
         fields = ['name']
+
+
+
+
+class StaffUserForm(forms.ModelForm):
+    password = forms.CharField(widget=forms.PasswordInput)
+    confirm_password = forms.CharField(widget=forms.PasswordInput)
+
+    ROLE_CHOICES = [
+        ('Reception', 'Reception'),
+        ('Nurse', 'Nurse'),
+        ('Doctor', 'Doctor'),
+        ('Lab', 'Lab'),
+    ]
+    role = forms.ChoiceField(choices=ROLE_CHOICES)
+    class Meta:
+        model = User
+        fields = ['username', 'password', 'confirm_password', 'role']
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        password = cleaned_data.get('password')
+        confirm_password = cleaned_data.get('confirm_password')
+
+        if password and confirm_password:
+            if password != confirm_password:
+                raise forms.ValidationError(
+                    'Passwords do not match.'
+                )
+
+        return cleaned_data

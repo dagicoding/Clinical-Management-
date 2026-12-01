@@ -1,0 +1,10 @@
+<h1>Create Staff User</h1>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Create Staff</button>
+</form>
+<a href="{% url 'reports' %}">staff</a>

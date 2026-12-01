@@ -1,4 +1,8 @@
 from django.shortcuts import get_object_or_404, render, redirect
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User, Group
+from django.contrib.auth.decorators import login_required 
+from .decorators import role_required
 from itertools import groupby
 from django.utils import timezone
 from django.db.models import Sum
@@ -8,6 +12,75 @@ from . models import *
 from . forms import *
 
 
+from django.contrib.auth import authenticate, login
+from django.shortcuts import render, redirect
+
+
+def login_view(request):
+
+    # If already logged in, don't show the login page again
+    if request.user.is_authenticated:
+
+        if request.user.groups.filter(name='Admin').exists():
+            return redirect('payments')
+
+        elif request.user.groups.filter(name='Reception').exists():
+            return redirect('patient_register')
+
+        elif request.user.groups.filter(name='Nurse').exists():
+            return redirect('nurseOnVisit')
+
+        elif request.user.groups.filter(name='Doctor').exists():
+            return redirect('doctorVisits')
+
+        elif request.user.groups.filter(name='Lab').exists():
+            return redirect('labrequestview')
+
+
+    # Login form submission
+    if request.method == 'POST':
+
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+
+            login(request, user)
+
+            if user.groups.filter(name='Admin').exists():
+                return redirect('payments')
+
+            elif user.groups.filter(name='Reception').exists():
+                return redirect('patient_register')
+
+            elif user.groups.filter(name='Nurse').exists():
+                return redirect('nurseOnVisit')
+
+            elif user.groups.filter(name='Doctor').exists():
+                return redirect('doctorVisits')
+
+            elif user.groups.filter(name='Lab').exists():
+                return redirect('labrequestview')
+
+        return render(
+            request,
+            'login/login.html',
+            {'error': 'Invalid username or password'}
+        )
+
+    return render(request, 'login/login.html')
+def logout_view(request):
+    logout(request)
+    return redirect('login')
+
+
+@role_required('Reception')
 def register_patient(request):
     servicefee = ServiceFee.objects.first()
     if request.method == "POST":
@@ -25,6 +98,8 @@ def register_patient(request):
         context = {'form' : form, 'card' : servicefee.amount}
     return render(request, 'reception/patient_register.html', context)
 
+
+@role_required('Reception')
 def lab_payment_list(request):
     lab_requests = LabRequest.objects.filter(status='not_paid').select_related('visit__patient','lab_test')
     visits = {}
@@ -37,7 +112,7 @@ def lab_payment_list(request):
 
 
 
-
+@role_required('Reception')
 def lab_payment_detail(request, visit_id):
     visit = Visit.objects.get(id=visit_id)
     lab_requests = LabRequest.objects.filter(visit=visit,status='not_paid').select_related('lab_test')
@@ -61,7 +136,7 @@ def delete_lab_payment(request, visit_id):
     return render(request,'reception/confirm_lab_payment.html',context)
 
 
-
+@role_required('Reception')
 def confirm_lab_payment(request, visit_id):
     visit = Visit.objects.get(id=visit_id)
 
@@ -85,11 +160,13 @@ def confirm_lab_payment(request, visit_id):
     return render(request,'reception/confirm_lab_payment.html',context)
 
 
+@role_required('Reception')
 def medicationpayment(request):
     medications = Medication.objects.filter(status = 'Not Paid')
     context = {'medications' : medications}
     return render(request, 'reception/medicationpayment.html',context)
 
+@role_required('Reception')
 def medicationPaydetail(request, visit_id):
     visit = Visit.objects.get(id = visit_id)
     medications = Medication.objects.filter(visit = visit ,status = 'Not Paid')
@@ -97,6 +174,8 @@ def medicationPaydetail(request, visit_id):
     context = {'visit' : visit, 'medications' : medications}
     return render(request, 'reception/medicationpaydetail.html', context)
 
+
+@role_required('Reception')
 def medicationconfirm(request, visit_id):
     visit = Visit.objects.get(id=visit_id)
     medication = Medication.objects.get(visit = visit ,status = 'Not Paid')
@@ -116,7 +195,7 @@ def medicationconfirm(request, visit_id):
 
         return redirect('medicationPayList')
 
-
+@role_required('Nurse')
 def nurseOnVisit(request):
     visits = Visit.objects.filter(status='completed') 
     medications = Medication.objects.filter(visit__in=visits,status='paid', is_administered = False)
@@ -139,6 +218,7 @@ def nurseOnVisit(request):
 
     return render(request, 'nurse/onvisit.html', context)
 
+@role_required('Nurse')
 def administer(request, medication_id):
     medication = Medication.objects.get(id = medication_id,status='paid', is_administered = False)
 
@@ -149,11 +229,12 @@ def administer(request, medication_id):
     return redirect('nurseOnVisit')
 
 
-
+@role_required('Nurse')
 def nurseNewPatient(request):
     visits = Visit.objects.filter(status = 'nurse',).select_related('patient').order_by('visit_date')
     return render(request, 'nurse/newpatient.html',{'visits' : visits})
 
+@role_required('Nurse')
 def vital_signs(request, visit_id):
     visit = Visit.objects.get(id = visit_id , status = 'nurse')
 
@@ -174,6 +255,7 @@ def vital_signs(request, visit_id):
     context = {'form' : form, 'visit' : visit}
     return render(request, 'nurse/vitalsigns.html', context)
 
+@role_required('Doctor')
 def doctorVisits(request):
     visits = Visit.objects.filter(status='doctor').select_related('patient').order_by('visit_date')
     labresult = LabResult.objects.filter(status='arrived')
@@ -185,6 +267,7 @@ def doctorVisits(request):
     return render(request, 'doctor/onvisit.html', context)
 
 
+@role_required('Doctor')
 def treat_patient(request , visit_id):
     visit = Visit.objects.get(id = visit_id, status = 'doctor')
     vital_signs = visit.vital_signs
@@ -192,6 +275,8 @@ def treat_patient(request , visit_id):
     context = {'visit' : visit, 'vital_signs' : vital_signs}
     return render(request, 'doctor/treatPatient.html', context)
 
+
+@role_required('Doctor')
 def complete_visit(request, visit_id):
     visit = Visit.objects.get(id = visit_id, status =  'doctor')
     if request.method == "POST":
@@ -200,6 +285,7 @@ def complete_visit(request, visit_id):
     return redirect('doctorVisits')
 
 
+@role_required('Doctor')
 def clinicalNote(request, visit_id):
     visit = get_object_or_404(Visit,id=visit_id,status='doctor')
 
@@ -253,6 +339,8 @@ def clinicalNote(request, visit_id):
 
     return render(request,'doctor/clinicalNote.html',context)
 
+
+@role_required('Doctor')
 def add_complaint(request, visit_id):
     if request.method == 'POST':
         complaint = request.POST.get('complaint')
@@ -264,6 +352,8 @@ def add_complaint(request, visit_id):
 
     return redirect('clinicalNote',visit_id=visit_id)
 
+
+@role_required('Doctor')
 def labRequest(request, visit_id):
 
     visit = Visit.objects.get(id=visit_id,status='doctor')
@@ -283,6 +373,7 @@ def labRequest(request, visit_id):
     return render(request,'doctor/labrequest.html',context)
 
 
+@role_required('Doctor')
 def add_lab_test(request, visit_id, test_id):
 
     visit = Visit.objects.get(id=visit_id,status='doctor')
@@ -296,6 +387,7 @@ def add_lab_test(request, visit_id, test_id):
     request.session['lab_cart'] = lab_cart
     return redirect('labRequest',visit_id=visit_id)
 
+@role_required('Doctor')
 def delete_lab_test(request, visit_id, test_id):
     visit = Visit.objects.get(id=visit_id,status='doctor')
     lab_cart = request.session.get('lab_cart', {})
@@ -310,6 +402,8 @@ def delete_lab_test(request, visit_id, test_id):
 
     return redirect('labRequest',visit_id=visit_id)
 
+
+@role_required('Doctor')
 def send_lab_request(request, visit_id):
     visit = Visit.objects.get(id=visit_id,status='doctor')
     lab_cart = request.session.get('lab_cart', {})
@@ -331,6 +425,8 @@ def send_lab_request(request, visit_id):
 
     return redirect('labRequest', visit_id=visit.id)
 
+
+@role_required('Lab')
 def labrequestview(request):
     visits = Visit.objects.filter(lab_request__status='paid', status = 'doctor',lab_request__result__status='not_arrived').distinct().select_related('patient')
     context = {'visits': visits}
@@ -341,6 +437,8 @@ def labrequestview(request):
 from itertools import groupby
 from django.shortcuts import get_object_or_404, redirect, render
 
+
+@role_required('Lab')
 def labrequestdetail(request, visit_id):
     visit = get_object_or_404(Visit, id=visit_id)
 
@@ -378,6 +476,8 @@ def labrequestdetail(request, visit_id):
     context = {'visit': visit,'grouped_requests': grouped_requests,}
     return render(request,'lab/requestdetail.html',context)
 
+
+@role_required('Doctor')
 def labResult(request, visit_id):
     visit = Visit.objects.get(id = visit_id, status = 'doctor')
     labresults = LabResult.objects.filter(lab_request__visit=visit,status='arrived').select_related('lab_request__lab_test').order_by('lab_request__request_group')
@@ -389,6 +489,8 @@ def labResult(request, visit_id):
     context = {'visit' : visit, 'labresults' : labresults, 'grouped_results': grouped_results,}
     return render(request, 'doctor/labresult.html', context)
 
+
+@role_required('Doctor')
 def prescriptionlines(request):
     if request.method == "POST":
         form = PrescriptionLineForm(request.POST)
@@ -400,6 +502,7 @@ def prescriptionlines(request):
 
 
 
+@role_required('Doctor')
 def prescription(request, visit_id):
     visit = get_object_or_404(Visit,id=visit_id,status='doctor')
     form = PrescriptionLineForm()
@@ -432,7 +535,7 @@ def prescription(request, visit_id):
     return render(request,'doctor/prescription.html',context)
 
 
-
+@role_required('Doctor')
 def add_prescription(request, visit_id):
 
     visit = get_object_or_404(Visit,id=visit_id,status='doctor')
@@ -455,6 +558,8 @@ def add_prescription(request, visit_id):
     return redirect('prescription',visit_id=visit.id)
 
 
+
+@role_required('Doctor')
 def delete_prescription(request, visit_id, prescription_id):
 
     visit = get_object_or_404(Visit,id=visit_id,status='doctor')
@@ -472,6 +577,8 @@ def delete_prescription(request, visit_id, prescription_id):
 
 from django.utils import timezone
 
+
+@role_required('Doctor')
 def save_prescription(request, visit_id):
     visit = get_object_or_404(Visit,id=visit_id,status='doctor')
 
@@ -495,6 +602,8 @@ def save_prescription(request, visit_id):
     request.session['prescription_cart'] = prescription_cart
     return redirect('prescription',visit_id=visit.id)
 
+
+@role_required('Doctor')
 def print_prescription(request, visit_id, prescription_id):
     prescription = get_object_or_404(Prescription,id=prescription_id)
     prescriptions = Prescription.objects.filter(visit=visit_id,prescription_group=prescription.prescription_group).select_related('prescription_template')
@@ -505,6 +614,8 @@ def print_prescription(request, visit_id, prescription_id):
     return render(request, 'doctor/print.html', context)
 
 
+
+@role_required('Doctor')
 def medicationView(request, visit_id):
     visit = Visit.objects.get(id = visit_id)
     if request.method == 'POST':
@@ -522,6 +633,7 @@ def medicationView(request, visit_id):
     return render(request, 'doctor/medication.html',context)
 
 
+@role_required('Doctor')
 def certificateView(request, visit_id):
     visit = Visit.objects.get(id=visit_id,status='doctor')
     
@@ -549,6 +661,8 @@ def certificateView(request, visit_id):
     context = {'form': form,'visit': visit}
     return render(request,'doctor/certificate.html',context)
 
+
+@role_required('Doctor')
 def certificatePrint(request, visit_id):
     visit = Visit.objects.get(id = visit_id)
     certificate = Certificate.objects.get(visit = visit)
@@ -561,7 +675,7 @@ def certificatePrint(request, visit_id):
 
 
 #Admin views 
-
+@role_required('Admin')
 def reports(request):
     today = timezone.localdate()
     selected_date = request.GET.get('date')
@@ -591,6 +705,8 @@ def reports(request):
                }
     return render(request, 'admin/reports.html', context)
 
+
+@role_required('Admin')
 def labrtestSetting(request):
     labtests = LabTest.objects.all()
 
@@ -611,6 +727,8 @@ def labrtestSetting(request):
     context = {'form' : form, 'labtests' : labtests, 'category' : category}
     return render(request, 'admin/labrtestSetting.html', context)
 
+
+@role_required('Admin')
 def labtestUpdate(request , labtest_id):
     labtest = LabTest.objects.get(id = labtest_id)
     if request.method == "POST":
@@ -625,6 +743,8 @@ from django.db.models import Sum
 from decimal import Decimal
 from datetime import datetime
 
+
+@role_required('Admin')
 def payments(request):
     selected_date = request.GET.get('date')
     payments = Payment.objects.filter(status='paid').select_related('patient').order_by('-payment_date')
@@ -648,6 +768,8 @@ def payments(request):
 from datetime import datetime
 from django.db.models import Q
 
+
+@role_required('Admin')
 def patientHistory(request):
     visits = Visit.objects.select_related('patient').all()
     selected_date = request.GET.get('date')
@@ -676,95 +798,121 @@ def patientHistory(request):
     return render(request,'admin/patienthistory.html',context)
 
 
-
+@role_required('Admin')
 def patientDetail(request, visit_id):
-
     visit = Visit.objects.get(id=visit_id)
+    vitalsigns = VitalSigns.objects.filter(visit=visit)
+    clinicalnotes = ClinicalNote.objects.filter(visit=visit)
+    labrequests = LabRequest.objects.filter(visit=visit)
 
-    vitalsigns = VitalSigns.objects.filter(
-        visit=visit
-    )
+    labresults = LabResult.objects.filter(lab_request__visit=visit).select_related('lab_request','lab_request__lab_test').order_by('lab_request__request_group')
 
-    clinicalnotes = ClinicalNote.objects.filter(
-        visit=visit
-    )
-
-    labrequests = LabRequest.objects.filter(
-        visit=visit
-    )
-
-    labresults = LabResult.objects.filter(
-        lab_request__visit=visit
-    ).select_related(
-        'lab_request',
-        'lab_request__lab_test'
-    ).order_by(
-        'lab_request__request_group'
-    )
-
-    prescriptions = Prescription.objects.filter(
-        visit=visit
-    ).select_related(
-        'prescription_template'
-    ).order_by(
-        'prescription_group'
-    )
-
-    medications = Medication.objects.filter(
-        visit=visit, status = 'paid'
-    )
-
-    certificates = Certificate.objects.filter(
-        visit=visit
-    )
-
-    # -------------------------
-    # GROUP LAB RESULTS
-    # -------------------------
+    prescriptions = Prescription.objects.filter(visit=visit).select_related('prescription_template').order_by('prescription_group')
+    medications = Medication.objects.filter(visit=visit, status = 'paid')
+    certificates = Certificate.objects.filter(visit=visit)
 
     lab_result_groups = []
+    for group, results in groupby(labresults,key=attrgetter('lab_request.request_group')):
+        lab_result_groups.append({'group': group,'results': list(results)})
 
-    for group, results in groupby(
-        labresults,
-        key=attrgetter('lab_request.request_group')
-    ):
-        lab_result_groups.append({
-            'group': group,
-            'results': list(results)
-        })
-
-    # -------------------------
-    # GROUP PRESCRIPTIONS
-    # -------------------------
 
     prescription_groups = []
 
-    for group, prescriptions_group in groupby(
-        prescriptions,
-        key=attrgetter('prescription_group')
-    ):
-        prescription_groups.append({
-            'group': group,
-            'prescriptions': list(prescriptions_group)
-        })
+    for group, prescriptions_group in groupby(prescriptions,key=attrgetter('prescription_group')):
+        prescription_groups.append({'group': group,'prescriptions': list(prescriptions_group)})
 
     context = {
         'visit': visit,
         'vitalsigns': vitalsigns,
         'clinicalnotes': clinicalnotes,
         'labrequests': labrequests,
-
         'lab_result_groups': lab_result_groups,
-
         'prescription_groups': prescription_groups,
-
         'medications': medications,
         'certificates': certificates,
+    }
+    return render(request,'admin/patientDetail.html',context)
+
+
+@role_required('Admin')
+def create_staff(request):
+    if request.method == 'POST':
+        form = StaffUserForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            password = form.cleaned_data['password']
+            user.set_password(password)
+            user.save()
+            role = form.cleaned_data['role']
+            group = Group.objects.get(name=role)
+            user.groups.add(group)
+            return redirect('staff_list')
+    else:
+        form = StaffUserForm()
+    return render(request,'admin/create_staff.html',{'form': form})
+
+
+@role_required('Admin')
+def change_staff_password(request, user_id):
+
+    staff = get_object_or_404(User, id=user_id)
+    if request.method == 'POST':
+
+        password = request.POST.get('password')
+        confirm_password = request.POST.get('confirm_password')
+
+        if password != confirm_password:
+
+            return render(
+                request,
+                'admin/change_password.html',
+                {
+                    'staff': staff,
+                    'error': 'Passwords do not match.'
+                }
+            )
+
+        if not password:
+
+            return render(
+                request,
+                'admin/change_password.html',
+                {
+                    'staff': staff,
+                    'error': 'Password cannot be empty.'
+                }
+            )
+
+        staff.set_password(password)
+        staff.save()
+
+        return redirect('staff_list')
+
+    return render(
+        request,
+        'admin/change_password.html',
+        {'staff': staff}
+    )
+
+@role_required('Admin')
+def staff_list(request):
+
+    staff_users = User.objects.filter(
+        groups__name__in=[
+            'Reception',
+            'Nurse',
+            'Doctor',
+            'Lab'
+        ]
+    ).distinct()
+
+    context = {
+        'staff_users': staff_users
     }
 
     return render(
         request,
-        'admin/patientDetail.html',
+        'admin/staff_list.html',
         context
     )
 

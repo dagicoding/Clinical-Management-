@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>staffs</title>
+</head>
+<body>
+    {% for staff in staff_users %}
+
+    <div>
+        <p>
+            <b>Username:</b> {{ staff.username }}
+        </p>
+
+        <p>
+            <b>Role:</b>
+            {% for group in staff.groups.all %}
+                {{ group.name }}
+            {% endfor %}
+        </p>
+
+        <a href="{% url 'change_staff_password' staff.id %}">
+            Change Password
+        </a>
+    </div>
+
+    <hr>
+
+{% endfor %}
+    
+</body>
+</html>

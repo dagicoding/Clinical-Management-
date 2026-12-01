@@ -6,7 +6,7 @@
     <title>reception</title>
 </head>
 <body>
-    <h1>Patient register</h1>
+    <h1>Patient register</h1> <a href="{% url 'logout' %}">Logout</a>
     <form action="{% url 'patient_register' %}"method = "POST">
         {% csrf_token %}
         {{form.as_p}}
