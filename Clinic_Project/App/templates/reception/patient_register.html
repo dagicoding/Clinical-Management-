@@ -1,18 +1,103 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>reception</title>
-</head>
-<body>
-    <h1>Patient register</h1> <a href="{% url 'logout' %}">Logout</a>
-    <form action="{% url 'patient_register' %}"method = "POST">
-        {% csrf_token %}
-        {{form.as_p}}
-        Card payment -- {{card}} birr <br>
-        <button type = "submit">Register</button>
-    </form>
+{% extends 'reception/base.html' %}
+{% block title %}Patient Registration{% endblock %}
 
-</body>
-</html>
+{% block content %}
+
+<div class="container-fluid px-0 p-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Patient Registration</h2>
+        <p class="text-muted mb-0">
+            Register a new patient and create their visit.
+        </p>
+    </div>
+
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <form action="{% url 'patient_register' %}" method="POST">
+
+                {% csrf_token %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Patient Name</label>
+                        {{ form.name }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Date of Birth</label>
+                        {{ form.date_of_birth }}
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label">Sex</label>
+                        {{ form.sex }}
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label">Phone</label>
+                        {{ form.phone }}
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label">Zone</label>
+                        {{ form.zone }}
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label">City</label>
+                        {{ form.city }}
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label">Allergy</label>
+                        {{ form.allergy }}
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label">Emergency Contact</label>
+                        {{ form.emergency_contact }}
+                    </div>
+
+                </div>
+
+
+                <div class="mt-4 p-3 bg-light rounded">
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Registration Fee</h6>
+                            <small class="text-muted">
+                                Card payment
+                            </small>
+                        </div>
+                        <div class="fs-5 fw-bold">
+                            {{ card }} Birr
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="mt-4">
+                    <button type="submit" class="btn px-4 text-white" style="background-color:#60BD13;">Register Patient</button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock content %}

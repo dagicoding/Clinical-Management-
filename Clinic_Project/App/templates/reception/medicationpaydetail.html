@@ -1,12 +1,113 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medication pay detail</title>
-</head>
-<body>
-    <h2>Medication payment for {{visit.patient.name}}</h2>
+{% extends "reception/base.html" %}
+{% block title %} Medication Payments {% endblock title %}
+{% block content %}
+
+    <div class="container-fluid px-0 p-4 ">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Medications</h2>
+
+        <p class="text-muted mb-0">
+            Review the patient's Medication.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Patient</small>
+                    <h5 class="fw-bold mb-0">{{ visit.patient.name }}</h5>
+                </div>
+
+                <span class="badge bg-warning text-dark px-3 py-2">
+                   {{visit.patient.card_number}}
+                </span>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="card border-0 shadow-sm " style="width: 50rem;">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">Requested Medication</h5>
+            <div class="table-responsive">
+                <table class="table align-middle table-striped">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Medication</th>
+                            <th>Price</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for medication in medications  %}
+                            <tr>
+                                <td>{{medication.medication_name}}</td>
+                                <td class="fw-semibold">{{medication.price}} Birr</td>
+                                <td>
+                                    <div class="action" style="display: flex; gap: 5px;">
+                                        <form action="{% url 'medicationConfirm' medication.visit_id %}" method = "POST">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn px-4 text-white" style="background-color:#60BD13;">Confirm</button>
+                                        </form>
+
+                                        <form action="{% url 'medicationDelete' medication.visit_id %}" method = "POST">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger px-4 text-white">Delete</button>
+                                    </form>
+                                    </div>
+
+
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2"
+                                    class="text-center text-muted py-4">
+                                    No Medication  found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+            
+          
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% endblock content %}
+
+    
+
+
+
+
+
+<h2>Medication payment for {{visit.patient.name}}</h2>
     {% for medication in medications  %}
         <p>{{medication.medication_name}}</p>
         <h4>Total: {{medication.price}}</h4>
@@ -18,5 +119,9 @@
     {% endfor %}
 
 
-</body>
-</html>
+
+
+
+
+
+

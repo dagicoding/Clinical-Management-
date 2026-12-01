@@ -1,27 +1,55 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>nurse</title>
-</head>
-<body>
-    <a href="{% url 'nurseNewPatient' %}">New Patient</a>
-    <a href="{% url 'nurseOnVisit'  %}">On Visit</a>
-    <a href="{% url 'logout' %}">Logout</a>
-    
-    <br><br>
-    <h1>Hi, nurse</h1>
-    {% for visit in visits  %}
-    <div class="form-group">
-        <h3>{{visit.patient.name}}</h3>
-        <a href="{% url 'nurseVital' visit.id %}">Treat Patient</a>
-    </div>
-    {% empty %}
-        <h4>no new patient found!</h4>
-    {% endfor %}
-    
+{% extends "nurse/base.html" %}
+{% block title %} New Patients {% endblock title %}
+
+{% block content %}
 
     
-</body>
-</html>
+<div class="container-fluid px-0 p-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">
+            New Patients
+        </h2>
+
+        <p class="text-muted mb-0">
+            Check new patients
+        </p>
+    </div>
+
+
+    <div class="row g-4">
+        {% for visit in visits  %}
+
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="card h-100 border-0 shadow-sm rounded-3">
+                    <div class="card-body p-4 rounded" style="border: 1px dashed #60BD13;">
+                        <div class="mb-3">
+                            <small class="text-muted">Patient</small><h5 class="fw-bold mb-0 mt-1">{{visit.patient.name }}</h5>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <a href="{% url 'nurseVital' visit.id %}"
+                               class="btn text-white px-4" style="background-color: #60BD13;">
+                                Treat
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <h5 class="text-muted">No lab requests found</h5>
+                    <p class="text-muted mb-0">There are currently no lab payments waiting for confirmation.</p>
+                </div>
+            </div>
+
+        {% endfor %}
+    </div>
+</div>
+
+
+
+{% endblock content %}
+

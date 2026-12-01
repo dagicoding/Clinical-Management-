@@ -17,7 +17,16 @@ class PatientForm(forms.ModelForm):
             'emergency_contact'
         ]
         widgets = {
-            "date_of_birth": forms.DateInput(attrs={'type' : "Date"}),
+            'name' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'date_of_birth': forms.DateInput(attrs={'type' : "Date", 'class' : 'form-control'}),
+            'sex' : forms.Select(attrs={'class' : 'form-control'}),
+            'allergy' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'zone' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'city' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'phone' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'emergency_contact' : forms.TextInput(attrs={'class' : 'form-control'}),
+
+
         }
 
 
@@ -25,6 +34,13 @@ class VitalSignForm(forms.ModelForm):
     class Meta:
         model = VitalSigns
         fields =['weight','temprature','blood_pressure','pulse','respiratory']
+        widgets = {
+            'weight' : forms.NumberInput(attrs={'class' : 'form-control'}),
+            'temprature' : forms.NumberInput(attrs={'class' : 'form-control'}),
+            'blood_pressure' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'pulse' : forms.NumberInput(attrs={'class' : 'form-control'}),
+            'respiratory' : forms.NumberInput(attrs={'class' : 'form-control'}),
+        }
 
 class ClinicalNoteForm(forms.ModelForm):
 

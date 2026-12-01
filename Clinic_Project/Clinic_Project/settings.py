@@ -119,6 +119,12 @@ USE_TZ = True
 LOGIN_URL = 'login'
 
 STATIC_URL = 'static/'
+import os
+
+STATICFILES_DIR = (
+    os.path.join(BASE_DIR, 'static')
+)
+
 
 
 # Email

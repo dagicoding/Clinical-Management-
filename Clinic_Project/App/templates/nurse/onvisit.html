@@ -1,35 +1,142 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>nurse - onvisit</title>
-</head>
-<body>
-    <a href="{% url 'nurseNewPatient' %}">New Patient</a>
-    <a href="{% url 'nurseOnVisit'  %}">On Visit</a>
-    <br><br>
-    <h1>Hi, nures</h1> 
-    <div class="content" style="display: flex; flex-wrap: wrap; gap: 10px;">
-        {% for medication in medications  %}
-            <div class="form-group" style="border:1px solid black; padding:10px; width:200px;">
-                <p>{{medication.visit.patient.name}}</p>
-                <a href="?visit_id={{ medication.visit.id }}">View Medication</a>
-            </div>
-        {% endfor %}
+{% extends "nurse/base.html" %}
+
+{% block title %}
+    On Visit
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">
+            On Visit
+        </h2>
+
+        <p class="text-muted mb-0">
+            View patient medications and administer them.
+        </p>
     </div>
 
-    
-    <div class="information">
-        {% for med in meds  %}
-            <p>patient name: {{med.visit.patient.name}}</p>
-            <p>medication : {{med.medication_name}}</p>
-            <form action="{% url 'administer' med.id %}" method = "POST">
-                {% csrf_token %}
-                <button type='submit'>Administer</button>
-            </form>
+    <!-- Patient Cards -->
+    <div class="row g-3">
+
+        {% for visit in visits %}
+
+            {% if visit.medication_set.all %}
+
+                <div class="col-sm-6 col-lg-4 col-xl-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body" style="border: 1px dashed #60BD13;">
+                            <h5 class="fw-bold mb-3">
+                                {{ visit.patient.name }}
+                            </h5>
+
+                            <button type="button"
+                                    class="btn btn-primary w-100"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#medicationModal{{ visit.id }}"
+                                    style="background-color: #60BD13;"
+                                    >View Medication</button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Medication Modal -->
+                <div class="modal fade"
+                     id="medicationModal{{ visit.id }}"
+                     tabindex="-1"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+
+                                <h5 class="modal-title">
+                                    Medication
+                                </h5>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal">
+                                </button>
+
+                            </div>
+
+
+                            <div class="modal-body">
+
+                                <p class="text-muted mb-3">
+                                    Patient:
+                                    <strong>
+                                        {{ visit.patient.name }}
+                                    </strong>
+                                </p>
+
+
+                                {% for med in visit.medication_set.all %}
+
+                                    {% if med.status == 'paid' and not med.is_administered %}
+
+                                        <div class="d-flex
+                                                    justify-content-between
+                                                    align-items-center
+                                                    border rounded
+                                                    p-3 mb-2">
+
+                                            <span class="fw-semibold">
+                                                {{ med.medication_name }}
+                                            </span>
+
+                                            <form action="{% url 'administer' med.id %}"
+                                                  method="POST">
+
+                                                {% csrf_token %}
+
+                                                <button type="submit"
+                                                        class="btn btn-success btn-sm">
+                                                    Administer
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        {% empty %}
+
+            <div class="text-center py-5">
+
+                <h5 class="text-muted">
+                    No medications to administer.
+                </h5>
+
+            </div>
+
         {% endfor %}
+
     </div>
-    
-</body>
-</html>
+
+</div>
+
+{% endblock %}

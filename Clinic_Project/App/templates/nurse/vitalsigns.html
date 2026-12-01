@@ -1,13 +1,66 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vital Signs record</title>
-</head>
-<body>
-    <h1> Hi, nurse</h1>
-    <h4>Recored vital sign</h4>
+{% extends "nurse/base.html" %}
+{% block title %} Vital Signs Register {% endblock title %}
+{% block content %}
+    <div class="container-fluid px-0 p-4">
+        <div class="mb-4">
+            <h2 class="fw-bold mb-1">Record Vital Signs</h2>
+            <p class="text-muted mb-0">vital signs record </p>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            {% if VitalSigns %}
+                <h4>it's already filled</h4>
+            {% else %}
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Weight</label>
+                            {{ form.weight }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Temprature</label>
+                            {{ form.temprature }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Blood Pressure</label>
+                            {{ form.blood_pressure }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Pulse</label>
+                            {{ form.pulse }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Respiratory</label>
+                            {{ form.respiratory }}
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn px-4 text-white" style="background-color:#60BD13;">Register Patient</button>
+                    </div>
+
+                </form>
+            {% endif %}
+
+        </div>
+
+    </div>
+{% endblock content %}
+
+    
+
+    
+
+
+    </div>
     <label>patient name: {{visit.patient.name}}</label>
     {% if VitalSigns %}
         <h4>it's already filled</h4>
@@ -19,6 +72,20 @@
     </form>
 
     {% endif %}
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vital Signs record</title>
+</head>
+<body>
+    <h1> Hi, nurse</h1>
+    
     
     
 </body>

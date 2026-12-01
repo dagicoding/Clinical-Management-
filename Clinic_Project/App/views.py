@@ -18,7 +18,6 @@ from django.shortcuts import render, redirect
 
 def login_view(request):
 
-    # If already logged in, don't show the login page again
     if request.user.is_authenticated:
 
         if request.user.groups.filter(name='Admin').exists():
@@ -162,14 +161,14 @@ def confirm_lab_payment(request, visit_id):
 
 @role_required('Reception')
 def medicationpayment(request):
-    medications = Medication.objects.filter(status = 'Not Paid')
+    medications = Medication.objects.filter(status = 'not_paid')
     context = {'medications' : medications}
     return render(request, 'reception/medicationpayment.html',context)
 
 @role_required('Reception')
 def medicationPaydetail(request, visit_id):
     visit = Visit.objects.get(id = visit_id)
-    medications = Medication.objects.filter(visit = visit ,status = 'Not Paid')
+    medications = Medication.objects.filter(visit = visit ,status = 'not_paid')
 
     context = {'visit' : visit, 'medications' : medications}
     return render(request, 'reception/medicationpaydetail.html', context)
@@ -178,7 +177,7 @@ def medicationPaydetail(request, visit_id):
 @role_required('Reception')
 def medicationconfirm(request, visit_id):
     visit = Visit.objects.get(id=visit_id)
-    medication = Medication.objects.get(visit = visit ,status = 'Not Paid')
+    medication = Medication.objects.get(visit = visit ,status = 'not_paid')
 
 
     if request.method == "POST":
@@ -195,27 +194,31 @@ def medicationconfirm(request, visit_id):
 
         return redirect('medicationPayList')
 
+def medicationDelete(request, visit_id):
+    visit = Visit.objects.get(id=visit_id)
+    medication = Medication.objects.filter(visit = visit ,status = 'not_paid')
+
+    if request.method == "POST":
+        medication.delete()
+        return redirect('medicationPayList')
+
+
+from django.db.models import Exists, OuterRef
 @role_required('Nurse')
 def nurseOnVisit(request):
-    visits = Visit.objects.filter(status='completed') 
-    medications = Medication.objects.filter(visit__in=visits,status='paid', is_administered = False)
+    pending_medications = Medication.objects.filter(
+        visit=OuterRef('pk'),
+        status='paid',
+        is_administered=False
+    )
+    visits = Visit.objects.filter(status='completed'
+    ).annotate(
+        has_pending_medication=Exists(pending_medications)
+    ).filter(
+        has_pending_medication=True
+    ).prefetch_related('medication_set')
 
-    selected_visit_id = request.GET.get('visit_id')
-    meds = None
-
-    if selected_visit_id:
-        meds = Medication.objects.filter(
-            visit_id=selected_visit_id,
-            status='paid'
-        )
-
-    context = {
-        'visits': visits,
-        'medications': medications,
-        'meds': meds,
-        'selected_visit_id': selected_visit_id,
-    }
-
+    context = {'visits': visits,}
     return render(request, 'nurse/onvisit.html', context)
 
 @role_required('Nurse')

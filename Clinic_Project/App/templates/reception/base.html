@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Register{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row min-vh-100">
+
+        <div class="col-md-3 col-lg-2 reception-sidebar">
+
+            <div class="reception-mobile-header">
+                <h4>Hi, Reception</h4>
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#receptionMenu"
+                        aria-controls="receptionMenu"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon">=</span>
+                </button>
+            </div>
+
+            <div class="reception-title">
+                <h4>Hi, Reception</h4>
+            </div>
+
+
+            <div class="collapse d-md-block" id="receptionMenu">
+                <nav class="reception-nav">
+                    <a href="{% url 'patient_register' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'patient_register' %}active  text-black {% endif %}">
+                        Patient Registration
+                    </a>
+                    <a href="{% url 'lab_payment_list' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'lab_payment_list' or request.resolver_match.url_name == 'lab_payment_detail' %}active  text-black {% endif %}">
+                        Lab Payment
+                    </a>
+                    <a href="{% url 'medicationPayList' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'medicationPayList' or request.resolver_match.url_name == 'medicationpaydetail'  %}active  text-black {% endif %}">
+                        Medication Payment
+                    </a>
+                    <a href="#"
+                       class="reception-link {% if request.resolver_match.url_name == 'med' %}active  text-black {% endif %}">
+                        Other Payment
+                    </a>
+                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 " style="margin-left: 10px;">Logout</a>
+                </nav>
+            </div>
+
+        </div>
+
+
+       
+        <div class="col-md-9 col-lg-10 reception-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </div>
+
+    </div>
+</div>
+
+
+<script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}">
+</script>
+
+</body>
+</html>
