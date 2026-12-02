@@ -12,6 +12,7 @@ def reception_counts(request):
     lab_requests = LabRequest.objects.filter(status='not_paid').values('visit').distinct().count()
     nurseNewvisitcount = Visit.objects.filter(status = 'nurse').count()
     medicationCount = Medication.objects.filter(status = 'paid', is_administered = False).count()
+    doctorVisitCount = Visit.objects.filter(status = 'doctor').count()
     
 
 
@@ -21,4 +22,5 @@ def reception_counts(request):
         'lab_requests_count': lab_requests,
         'nurseNewvisitcount' : nurseNewvisitcount,
         'medicationCount' : medicationCount,
+        'doctorVisitCount' : doctorVisitCount,
     }

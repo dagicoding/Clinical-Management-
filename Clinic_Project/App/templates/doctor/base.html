@@ -37,8 +37,13 @@
                 <nav class="reception-nav">
 
                     <a href="{% url 'doctorVisits' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'doctorVisits' or  request.resolver_match.url_name == 'treatPatient'  %}active  text-black {% endif %}">
-                        On Visit </a>
+                       class="reception-link {% if request.resolver_match.url_name == 'doctorVisits' or  request.resolver_match.url_name == 'treatPatient' or  request.resolver_match.url_name == 'clinicalNote' or  request.resolver_match.url_name == 'labRequest' or  request.resolver_match.url_name == 'labresults' or  request.resolver_match.url_name == 'prescription' or  request.resolver_match.url_name == 'medication'  or  request.resolver_match.url_name == 'certificate'    %}active  text-black 
+                       {% endif %}">
+                        <span>On Visit</span>
+                        {% if doctorVisitCount > 0  %}
+                            <span class="badge bg-danger">{{ doctorVisitCount }}</span>
+                        {% endif %}
+                    </a>
 
                     <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
                 </nav>

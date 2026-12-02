@@ -100,11 +100,20 @@ class MedicationForm(forms.ModelForm):
     class Meta:
         model = Medication
         fields = ['medication_name','price']
+        widgets = {
+            'medication_name' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'price' : forms.TextInput(attrs={'class' : 'form-control'}),
+        }
 
 class CertificateForm(forms.ModelForm):
     class Meta:
         model = Certificate
         fields = ['diagnosis','doctors_recommendation','days_of_rest']
+        widgets = {
+            'diagnosis' : forms.Textarea(attrs={'class' : 'form-control'}),
+            'doctors_recommendation' : forms.Textarea(attrs={'class' : 'form-control'}),
+            'days_of_rest' : forms.Textarea(attrs={'class' : 'form-control'}),
+        }
 
 class LabtestForm(forms.ModelForm):
     class Meta:

@@ -13,9 +13,6 @@ from . models import *
 from . forms import *
 
 
-from django.contrib.auth import authenticate, login
-from django.shortcuts import render, redirect
-
 
 def login_view(request):
 
@@ -42,37 +39,46 @@ def login_view(request):
         username = request.POST.get('username')
         password = request.POST.get('password')
 
-        user = authenticate(
-            request,
-            username=username,
-            password=password
-        )
+        user = authenticate(request,username=username,password=password)
 
         if user is not None:
-            login(request, user)
-            if user.groups.filter(name='Admin').exists():
-                return redirect('payments')
 
-            elif user.groups.filter(name='Reception').exists():
-                return redirect('patient_register')
+            roles = [
+                ('Admin', 'payments'),
+                ('Reception', 'patient_register'),
+                ('Nurse', 'nurseOnVisit'),
+                ('Doctor', 'doctorVisits'),
+                ('Lab', 'labrequestview'),
+            ]
 
-            elif user.groups.filter(name='Nurse').exists():
-                return redirect('nurseOnVisit')
+            for role, redirect_url in roles:
 
-            elif user.groups.filter(name='Doctor').exists():
-                return redirect('doctorVisits')
+                if user.groups.filter(name=role).exists():
 
-            elif user.groups.filter(name='Lab').exists():
-                return redirect('labrequestview')
+                    role_session = RoleSession.objects.filter(role=role).first()
+
+                    if role_session:
+                        return render(request,'login/login.html',{'error': f'The {role} section is currently being used.'})
+                    login(request, user)
+
+                    RoleSession.objects.create(
+                        role=role,
+                        user=user,
+                        session_key=request.session.session_key)
+
+                    return redirect(redirect_url)
 
         return render(request,'login/login.html',{'error': 'Invalid username or password'})
 
     return render(request, 'login/login.html')
 
-def logout_view(request):
-    logout(request)
-    return redirect('login')
 
+def logout_view(request):
+
+    RoleSession.objects.filter(session_key=request.session.session_key).delete()
+    logout(request)
+
+    return redirect('login')
 
 @role_required('Reception')
 def register_patient(request):
@@ -499,6 +505,8 @@ def prescriptionlines(request):
         if form.is_valid():
             form.save()
 
+    
+    messages.success(request, 'Prescription line added')
     return redirect('prescription', visit_id=request.POST.get('visit_id'))
 
 
@@ -601,6 +609,7 @@ def save_prescription(request, visit_id):
     prescription_cart.pop(str(visit_id), None)
 
     request.session['prescription_cart'] = prescription_cart
+    messages.success(request, 'prescription saved')
     return redirect('prescription',visit_id=visit.id)
 
 
@@ -626,7 +635,8 @@ def medicationView(request, visit_id):
             med.visit = visit
             med.save()
 
-            return redirect('treatPatient' , visit_id = visit_id)
+            messages.success(request, 'Medication has sent successfully.')
+            return redirect('medication' , visit_id = visit_id)
     else:
         form = MedicationForm()
 
@@ -650,7 +660,8 @@ def certificateView(request, visit_id):
                 certificate = form.save(commit=False)
                 certificate.visit = visit
                 certificate.save()
-    
+
+                messages.success(request, 'Certificate Saved.')
                 return redirect('treatPatient',visit_id=visit.id)
     else:
     

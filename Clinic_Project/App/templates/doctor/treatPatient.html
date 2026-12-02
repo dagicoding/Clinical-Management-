@@ -150,12 +150,12 @@
             </a>
 
             <a href="{% url 'medication' visit.id %}"
-               class="treatment-tab">
+               class="treatment-tab {% if request.resolver_match.url_name == 'medication' %}active  text-black {% endif %}">
                 Medication
             </a>
 
             <a href="{% url 'certificate' visit.id %}"
-               class="treatment-tab">
+               class="treatment-tab {% if request.resolver_match.url_name == 'certificate' %}active  text-black {% endif %}">
                 Certificate
             </a>
 

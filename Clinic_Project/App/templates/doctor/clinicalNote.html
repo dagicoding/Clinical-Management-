@@ -66,7 +66,7 @@
 
             <div class="d-flex justify-content-end mt-4">
 
-                <button type="submit" class="btn btn-primary px-4">Save Clinical Note</button>
+                <button type="submit" class="btn px-4 text-white" style="background-color: #60BD13;">Save Clinical Note</button>
             </div>
 
         </form>
@@ -125,79 +125,3 @@
 
 {% endblock treatment_content %}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clinical Note</title>
-</head>
-
-<body>
-
-    <h3>Clinical Note for: {{ visit.patient.name }}</h3>
-
-    <h4>Chief Complaint</h4>
-
-    <form method="POST" action="{% url 'add_complaint' visit.id %}">
-        {% csrf_token %}
-
-        <select name="complaint">
-            <option value="">Select a sign</option>
-
-            {% for value, label in form.selected_complaints.field.choices %}
-                {% if value %}
-                    <option value="{{ value }}">
-                        {{ label }}
-                    </option>
-                {% endif %}
-            {% endfor %}
-        </select>
-
-        <button type="submit">Add</button>
-    </form>
-    <br>
-
-    <form method="POST">
-        {% csrf_token %}
-
-        {{ form.Chief_complaint }}
-        <br><br>
-
-        <h4>Physical Examination</h4>
-        {{ form.physical_examination }}
-
-        <br><br>
-
-        <h4>Assessment</h4>
-        {{ form.assessment }}
-
-        <br><br>
-        <h4>Plan</h4>
-        {{ form.plan }}
-        <br><br>
-        <button type="submit">Save Clinical Form</button>
-    </form>
-
-</body>
-</html>
