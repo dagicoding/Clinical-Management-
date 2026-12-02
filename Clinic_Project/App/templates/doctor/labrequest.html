@@ -1,3 +1,146 @@
+{% extends "doctor/treatPatient.html" %}
+{% block treatment_content %}
+
+<div>
+
+    <div class="mb-4">
+        <h5 class="fw-bold mb-1">Lab Request</h5>
+
+        <p class="text-muted mb-0">
+            Select the laboratory tests required for this patient.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">Available Lab Tests</h6>
+                    <div class="row g-3">
+                        {% for labtest in labtests %}
+
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100
+                                            d-flex justify-content-between
+                                            align-items-center">
+
+                                    <span class="fw-semibold">{{ labtest.name }}</span>
+
+                                    <a href="{% url 'add_lab_test' visit.id labtest.id %}"
+                                       class="btn btn-sm btn text-white px-3" style="background-color: #60BD13;">
+                                        Add</a>
+                                </div>
+                            </div>
+
+                        {% empty %}
+                            <div class="col-12">
+                                <div class="text-center text-muted py-4">
+                                    No laboratory tests available.
+                                </div>
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1">Selected Tests</h6>
+
+                            <small class="text-muted">Lab request</small>
+                        </div>
+
+                        <span class="badge bg-primary">{{ selected_tests|length }}</span>
+
+                    </div>
+
+                    <div>
+
+                        {% for selected_test in selected_tests %}
+                            <div class="d-flex justify-content-between
+                                        align-items-center
+                                        border rounded-3 p-3 mb-2">
+
+                                <span class="fw-semibold">{{ selected_test.name }}</span>
+
+                                <a href="{% url 'delete_lab_test' visit.id selected_test.id %}"
+                                   class="btn btn-sm btn-outline-danger">Remove</a>
+
+                            </div>
+                        {% empty %}
+                            <div class="text-center py-5">
+                                <div class="text-muted mb-2">No tests selected</div>
+
+                                <small class="text-muted">Select tests from the left to add them here.</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+
+                    {% if selected_tests %}
+                        <div class="border-top pt-3 mt-3">
+                            <a href="{% url 'send_lab_request' visit.id %}"
+                               class="btn btn-primary w-100 py-2" id="">
+                                Send Lab Request</a>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock treatment_content %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

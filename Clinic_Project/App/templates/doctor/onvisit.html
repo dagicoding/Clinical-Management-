@@ -1,36 +1,49 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>doctor</title>
-</head>
-<body>
-    <h1>Hi, doctor</h1> <a href="{% url 'logout' %}">Logout</a>
-<div class="contanier" style = "display:flex; gap:5px; wrap:wrap; padding:10px;">
-{% for visit in visits %}
-<div class="form-group"style="border:1px solid black; width:200px; padding:10px;">
-    <label>Patient name: {{ visit.patient.name }}</label>
-    <br>
+{% extends "doctor/base.html" %}
+{% block title %} Doctor Visits {% endblock title %}
+{% block content %}
 
-    {% if visit.has_arrived_result %}
-        <p style="
-            background-color:#4BE33D;
-            padding:2px;
-            color:white;
-            width:180px;
-        ">
-            Lab Result Arrived
-        </p>
-    {% endif %}
+<div class="container-fluid px-0 p-4">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">New Visits</h2>
+        <p class="text-muted mb-0">Treat your patients</p>
+    </div>
 
-    <a href="{% url 'treatPatient' visit.id %}">Treat Patient</a>
+    <div class="row g-4">
+        {% for visit in visits %}
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="card h-100 border-0 shadow-sm rounded-3">
+                    <div class="card-body p-3 rounded d-flex flex-column" style="border: 1px dashed #60BD13;">
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted">Patient</small>
+                            {% if visit.has_arrived_result %}
+                                <span class="badge text-white" style="background-color: #4BE33D;">
+                                    Lab result has arrived
+                                </span>
+                            {% endif %}
+                        </div>
 
+                        <h5 class="fw-bold mb-4">{{ visit.patient.name }}</h5>
+
+                        <div class="d-flex justify-content-end mt-auto">
+                            <a href="{% url 'treatPatient' visit.id %}"
+                               class="btn btn-primary text-white px-4">
+                                Treat Patient
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <h5 class="text-muted">No new patient found</h5>
+                    <p class="text-muted mb-0">There are currently no new patient, check your on visit for medication</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
 </div>
 
-
-{% endfor %}
-</div>
-    
-</body>
-</html>
+{% endblock content %}

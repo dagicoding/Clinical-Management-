@@ -12,7 +12,7 @@
             {% if VitalSigns %}
                 <h4>it's already filled</h4>
             {% else %}
-                <form method="POST">
+                <form method="POST" id="VitalsaveForm">
                     {% csrf_token %}
                     <div class="row g-3">
 
@@ -44,7 +44,9 @@
                     </div>
 
                     <div class="mt-4">
-                        <button type="submit" class="btn px-4 text-white" style="background-color:#60BD13;">Register Patient</button>
+                        <button type="submit" id="registerButton" class="btn text-white" style="background-color: #60BD13;">
+                        <span id="registerText"> Save</span>
+                        <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
                     </div>
 
                 </form>

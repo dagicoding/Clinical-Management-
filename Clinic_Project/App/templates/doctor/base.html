@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Doctor {% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row min-vh-100">
+
+        <div class="col-md-3 col-lg-2 reception-sidebar">
+
+            <div class="reception-mobile-header">
+                <h4>Hi, Doctor</h4>
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#receptionMenu"
+                        aria-controls="receptionMenu"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"><img src="{% static 'images/bars-solid-full.svg' %}" alt=""></span>
+                </button>
+            </div>
+
+            <div class="reception-title">
+                <h4>Hi, Doctor</h4>
+            </div>
+
+
+            <div class="collapse d-md-block" id="receptionMenu">
+                <nav class="reception-nav">
+
+                    <a href="{% url 'doctorVisits' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'doctorVisits' or  request.resolver_match.url_name == 'treatPatient'  %}active  text-black {% endif %}">
+                        On Visit </a>
+
+                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
+                </nav>
+            </div>
+
+        </div>
+
+
+       
+        <div class="col-md-9 col-lg-10 reception-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </div>
+
+    </div>
+</div>
+
+
+<script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+    const toasts = document.querySelectorAll('.toast');
+    toasts.forEach(function (toastElement) {
+        const toast = new bootstrap.Toast(toastElement, {delay: 3000});
+        toast.show();
+        });
+    });
+
+
+    document.getElementById('resultForm').addEventListener('submit', function () {
+        const button = document.getElementById('registerButton');
+        const text = document.getElementById('registerText');
+        const spinner = document.getElementById('registerSpinner');
+        button.disabled = true;
+        text.textContent = 'Sending...';
+        spinner.classList.remove('d-none');
+
+    });
+</script>
+
+</body>
+</html>

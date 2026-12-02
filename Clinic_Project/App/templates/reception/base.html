@@ -76,8 +76,39 @@
 </div>
 
 
-<script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}">
+<script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const toasts = document.querySelectorAll('.toast');
+
+        toasts.forEach(function (toastElement) {
+
+            const toast = new bootstrap.Toast(toastElement, {
+                delay: 3000
+            });
+
+            toast.show();
+
+        });
+
+    });
+
+     document.getElementById('patientRegisterForm').addEventListener('submit', function () {
+
+        const button = document.getElementById('registerButton');
+        const text = document.getElementById('registerText');
+        const spinner = document.getElementById('registerSpinner');
+
+        button.disabled = true;
+
+        text.textContent = 'Registering...';
+
+        spinner.classList.remove('d-none');
+
+    });
 </script>
+
 
 </body>
 </html>

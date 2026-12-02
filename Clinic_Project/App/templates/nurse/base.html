@@ -46,7 +46,10 @@
 
                     <a href="{% url 'nurseOnVisit' %}"
                        class="reception-link {% if request.resolver_match.url_name == 'nurseOnVisit' %}active  text-black {% endif %}">
-                        On Visit
+                        <span>On Visit</span>
+                        {% if medicationCount > 0  %}
+                            <span class="badge bg-danger">{{ medicationCount }}</span>
+                        {% endif %}
                     </a>
                     <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
                 </nav>
@@ -67,7 +70,36 @@
 </div>
 
 
-<script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}">
+<script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+     document.addEventListener('DOMContentLoaded', function () {
+
+        const toasts = document.querySelectorAll('.toast');
+
+        toasts.forEach(function (toastElement) {
+
+            const toast = new bootstrap.Toast(toastElement, {
+                delay: 3000
+            });
+
+            toast.show();
+
+        });
+
+    });
+    document.getElementById('VitalsaveForm').addEventListener('submit', function () {
+
+        const button = document.getElementById('registerButton');
+        const text = document.getElementById('registerText');
+        const spinner = document.getElementById('registerSpinner');
+
+        button.disabled = true;
+
+        text.textContent = 'Saving...';
+
+        spinner.classList.remove('d-none');
+
+    });
 </script>
 
 </body>

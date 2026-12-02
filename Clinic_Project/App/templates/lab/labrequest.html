@@ -1,3 +1,70 @@
+{% extends "lab/base.html" %}
+{% block title %} On Visit {% endblock title %}
+{% block content %}
+
+    <div class="container-fluid px-0 p-4">
+        
+        {% if messages %}
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+            {% for message in messages %}
+                <div class="toast align-items-center text-white border-0" style="background-color: #60BD13;"
+                     role="alert"
+                     aria-live="assertive"
+                     aria-atomic="true">
+
+                    <div class="d-flex">
+                        <div class="toast-body">{{ message }}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            {% endfor %}
+     </div>
+    {% endif %}
+        
+
+        <div class="mb-4">
+            <h2 class="fw-bold mb-1">Lab Requests</h2>
+            <p class="text-muted mb-0">Check lab requests </p>
+        </div>
+
+        <div class="row g-4">
+        {% for visit in visits %}
+
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="card h-100 border-0 shadow-sm rounded-3">
+                    <div class="card-body p-2 rounded" style="border: 1px dashed #60BD13;">
+                        <div class="mb-3">
+                            <small class="text-muted">Patient</small><h5 class="fw-bold mb-0 mt-1">{{visit.patient.name }}</h5>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <a href = "{% url 'labrequestdetail' visit.id %}"
+                               class="btn text-white px-4" style="background-color: #60BD13;">
+                                View
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <h5 class="text-muted">No new patient found</h5>
+                    <p class="text-muted mb-0">There are currently no new patient, check your on visit for medication </p>
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+
+
+
+{% endblock content %}
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

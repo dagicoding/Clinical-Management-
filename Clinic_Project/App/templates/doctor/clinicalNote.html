@@ -1,3 +1,150 @@
+{% extends "doctor/treatPatient.html" %}
+{% block treatment_content %}
+<div>
+
+    <div class="mb-4">
+        <h5 class="fw-bold mb-1">Clinical Note</h5>
+        <p class="text-muted mb-0">
+            Record the patient's complaints, examination, assessment, and treatment plan.
+        </p>
+    </div>
+
+
+    <div class="mb-4">
+        <label class="form-label fw-semibold">Chief Complaint</label>
+
+        <form method="POST"
+              action="{% url 'add_complaint' visit.id %}"
+              class="d-flex gap-2 mb-3">
+
+            {% csrf_token %}
+
+            <select name="complaint"
+                    class="form-select"
+                    style="max-width: 450px;">
+
+                <option value="">Select a common complaint</option>
+
+                {% for value, label in form.selected_complaints.field.choices %}
+
+                    {% if value %}
+                        <option value="{{ value }}">
+                            {{ label }}
+                        </option>
+                    {% endif %}
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit"class="btn btn-outline-primary px-4">Add to note</button>
+        </form>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.Chief_complaint }}
+
+            <div class="mt-4">
+
+                <label class="form-label fw-semibold">Physical Examination</label>
+                {{ form.physical_examination }}
+            </div>
+
+            <div class="mt-4">
+                <label class="form-label fw-semibold">Assessment</label>
+                {{ form.assessment }}
+            </div>
+
+            <div class="mt-4">
+                <label class="form-label fw-semibold">Plan</label>
+                {{ form.plan }}
+
+            </div>
+
+
+            <div class="d-flex justify-content-end mt-4">
+
+                <button type="submit" class="btn btn-primary px-4">Save Clinical Note</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    /* Clinical note textareas */
+
+    #id_Chief_complaint,
+    #id_physical_examination,
+    #id_assessment,
+    #id_plan {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px 14px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background-color: #fff;
+        resize: vertical;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+
+    /* Focus */
+
+    #id_Chief_complaint:focus,
+    #id_physical_examination:focus,
+    #id_assessment:focus,
+    #id_plan:focus {
+        border-color: #86b7fe;
+        outline: none;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    }
+
+
+    /* Select */
+
+    .form-select {
+        border-radius: 8px;
+        min-height: 42px;
+    }
+
+
+    /* Buttons */
+
+    .btn {
+        border-radius: 8px;
+    }
+
+</style>
+
+{% endblock treatment_content %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

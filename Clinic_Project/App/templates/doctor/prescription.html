@@ -1,153 +1,391 @@
+{% extends "doctor/treatPatient.html" %}
 {% load humanize %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block treatment_content %}
 
-    <title>Prescription</title>
+<div>
 
-    <style>
+    <div class="row g-4 mb-5">
 
-        .prescription-card {
-            border: 1px solid #333;
-            padding: 15px;
-            margin: 15px 0;
-            width: 300px;
-            border-radius: 8px;
-        }
+        <div class="col-lg-7">
 
-        .prescription-list {
-            display: none;
-            margin-top: 10px;
-            padding: 10px;
-            border-top: 1px solid #ccc;
-        }
+            <div class="card border-0 shadow-sm h-100">
 
-    </style>
-</head>
+                <div class="card-body p-4">
 
-<body>
+                    <form method="POST"
+                          action="{% url 'add_prescription' visit.id %}">
 
-<h3>Prescription for {{ visit.patient.name }}</h3>
+                        {% csrf_token %}
+
+                        <label class="form-label fw-semibold">
+                            Prescription
+                        </label>
+
+                        <div class="input-group">
+
+                            <select
+                                name="prescription_id"
+                                class="form-select"
+                                required>
+
+                                <option value="">
+                                    -- Select Prescription --
+                                </option>
+
+                                {% for prescription in prescriptions %}
+
+                                    <option value="{{ prescription.id }}">
+                                        {{ prescription.name }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary px-4">
+
+                                Add
+
+                            </button>
+
+                        </div>
+
+                    </form>
 
 
-<!-- SAVED PRESCRIPTION GROUPS -->
+                    <div class="border-top mt-4 pt-4">
 
-{% for group in grouped_prescriptions %}
-    <div class="prescription-card">
-        <h4>{{ visit.patient.name }} </h4>
-        <p>{{ group.prescription_group|naturaltime}}</p>
+                        <h6 class="fw-semibold mb-3">
+                            Create New Prescription
+                        </h6>
 
-        <button
-            type="button"
-            onclick="showPrescription('{{ forloop.counter }}')">
-            View Prescription
-        </button>
+                        <form method="POST"
+                              action="{% url 'prescriptionlines' %}">
 
-        <div id="prescription-{{ forloop.counter }}"class="prescription-list">
-            {% for prescription in group.prescriptions %}
-                <p>{{ prescription.prescription_template.name }}</p>
-            {% endfor %}
-             <a href="{% url 'print_prescription' visit.id group.prescriptions.0.id %}">Print</a>
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="visit_id"
+                                value="{{ visit.id }}">
+
+                            <div class="input-group">
+
+                                <input
+                                    type="text"
+                                    name="name"
+                                    class="form-control"
+                                    placeholder="Enter prescription"
+                                    required>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-primary px-4">Save</button>
+                            </div>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
+
+
+        <div class="col-lg-5">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-4">
+
+                        <div>
+
+                            <h6 class="fw-bold mb-1">
+                                Selected Prescriptions
+                            </h6>
+
+                            <small class="text-muted">
+                                Current prescription
+                            </small>
+
+                        </div>
+
+                        <span class="badge" style="background-color: #60BD13;">
+                            {{ selected_prescriptions|length }}
+                        </span>
+
+                    </div>
+
+
+                    {% for prescription in selected_prescriptions %}
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center
+                                    border rounded-3 p-3 mb-2">
+
+                            <span class="fw-semibold">
+                                {{ prescription.name }}
+                            </span>
+
+                            <a
+                                href="{% url 'delete_prescription' visit.id prescription.id %}"
+                                class="btn btn-sm btn-outline-danger">
+
+                                Remove
+
+                            </a>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="text-center py-5">
+
+                            <h6 class="text-muted mb-2">
+                                No prescriptions selected
+                            </h6>
+
+                            <small class="text-muted">
+                                Add prescriptions from the left.
+                            </small>
+
+                        </div>
+
+                    {% endfor %}
+
+
+                    {% if selected_prescriptions %}
+
+                        <div class="border-top mt-4 pt-3">
+
+                            <form method="POST"
+                                  action="{% url 'save_prescription' visit.id %}">
+
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-success w-100 py-2 text-white" style="background-color: #60BD13;">
+
+                                    Save Prescription
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-{% empty %}
 
-    <p>No saved prescriptions.</p>
+    <div class="border-top pt-4">
 
-{% endfor %}
+        <div class="mb-4">
 
+            <h5 class="fw-bold mb-1">
+                Previous Prescriptions
+            </h5>
 
-<form method="POST" action="{% url 'prescriptionlines' %}">
-    {% csrf_token %}
-    <input type="hidden" name="visit_id" value="{{ visit.id }}">
+            <p class="text-muted mb-0">
+                Previously saved prescriptions for this patient.
+            </p>
 
-    <input
-        type="text"
-        name="name"
-        placeholder="Enter prescription"
-        required
-    >
-    <button type="submit">Add Prescription</button>
-</form>
+        </div>
 
 
-<!-- ADD PRESCRIPTION -->
+        {% if grouped_prescriptions %}
 
-<form method="POST"
-      action="{% url 'add_prescription' visit.id %}">
+            <div class="row g-3">
 
-    {% csrf_token %}
+                {% for group in grouped_prescriptions %}
 
-    <label>Select Prescription</label>
+                    <div class="col-md-6 col-xl-4">
 
-    <select name="prescription_id" required>
+                        <div class="card border-0 shadow-sm h-100">
 
-        <option value="">
-            -- Select Prescription --
-        </option>
+                            <div class="card-body p-4">
 
-        {% for prescription in prescriptions %}
+                                <div class="d-flex justify-content-between
+                                            align-items-start mb-3">
 
-            <option value="{{ prescription.id }}">
-                {{ prescription.name }}
-            </option>
-        {% endfor %}
-    </select>
-    <button type="submit">Add</button>
+                                    <div>
 
-</form>
+                                        <h6 class="fw-bold mb-1">
+                                            Prescription
+                                        </h6>
 
+                                        <small class="text-muted">
+                                            {{ group.prescription_group|naturaltime }}
+                                        </small>
 
+                                    </div>
 
-<!-- CURRENT CART -->
+                                    <span class="badge bg-light text-dark border">
+                                        {{ group.prescriptions|length }}
+                                        item{{ group.prescriptions|length|pluralize }}
+                                    </span>
 
-<h3>Selected Prescriptions</h3>
-{% for prescription in selected_prescriptions %}
-    <p>
-        {{ prescription.name }}
-        <a href="{% url 'delete_prescription' visit.id prescription.id %}">Remove</a>
-</p>
-
-{% empty %}
-
-    <p>No prescriptions selected.</p>
-
-{% endfor %}
+                                </div>
 
 
 
-<!-- SAVE CART -->
+                                <div class="d-flex gap-2">
 
-{% if selected_prescriptions %}
+                                    <button
+                                        type="button"
+                                        class="btn -sm flex-grow-1 text-white"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#prescriptionModal{{ forloop.counter }}" style="background-color: #60BD13;">
 
-    <form method="POST"
-          action="{% url 'save_prescription' visit.id %}">
-        {% csrf_token %}
-        <button type="submit">Save Prescriptions</button>
-    </form>
+                                        View Prescription
 
-{% endif %}
+                                    </button>
+
+                                    <a
+                                        href="{% url 'print_prescription' visit.id group.prescriptions.0.id %}"
+                                        class="btn btn-outline-secondary ">
+
+                                        Print
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                    
+                    <div class="modal fade"
+                         id="prescriptionModal{{ forloop.counter }}"
+                         tabindex="-1"
+                         aria-hidden="true">
+
+                        <div class="modal-dialog modal-dialog-centered">
+
+                            <div class="modal-content border-0 shadow">
+
+                                <div class="modal-header">
+
+                                    <div>
+
+                                        <h5 class="modal-title fw-bold">
+                                            Prescription
+                                        </h5>
+
+                                        <small class="text-muted">
+                                            {{ group.prescription_group|naturaltime }}
+                                        </small>
+
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal">
+                                    </button>
+
+                                </div>
 
 
-<script>
+                                <div class="modal-body p-4">
 
-function showPrescription(id) {
+                                    <div class="mb-4">
 
-    const selected = document.getElementById("prescription-" + id);
+                                        <small class="text-muted d-block">Patient</small>
 
-    if (selected.style.display === "none" ||
-        selected.style.display === "") {selected.style.display = "block";
-    
-    } else {
+                                        <h6 class="fw-bold mb-0">
+                                            {{ visit.patient.name }}
+                                        </h6>
 
-        selected.style.display = "none";
-    }
-}
+                                    </div>
 
-</script>
+                                    <h6 class="fw-semibold mb-3">Prescription Details</h6>
 
-</body>
-</html>
+                                    {% for prescription in group.prescriptions %}
+
+                                        <div class="border rounded-3 p-3 mb-2">
+
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-primary me-3">
+                                                    {{ forloop.counter }}
+                                                </span>
+
+                                                <span class="fw-semibold">
+                                                    {{ prescription.prescription_template.name }}
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    {% endfor %}
+
+                                </div>
+
+
+                                <div class="modal-footer">
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal">Close</button>
+
+                                    <a
+                                        href="{% url 'print_prescription' visit.id group.prescriptions.0.id %}"
+                                        class="btn btn-primary">Print Prescription</a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body text-center py-5">
+
+                    <h6 class="fw-semibold text-muted mb-2">
+                        No previous prescriptions
+                    </h6>
+
+                    <p class="text-muted mb-0">
+                        Previous prescriptions will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+{% endblock treatment_content %}
+

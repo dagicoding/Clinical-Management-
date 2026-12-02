@@ -50,6 +50,24 @@
 }
 
 
+.treatment-tab {
+    text-decoration: none;
+    color: #6c757d;
+    padding: 12px 2px;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+
+.treatment-tab:hover {
+    color: #0d6efd;
+}
+
+.treatment-tab.active {
+    color: #0d6efd;
+    border-bottom-color: #0d6efd;
+}
+
 
 @media (max-width: 767.98px) {
 

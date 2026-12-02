@@ -6,6 +6,7 @@ from .decorators import role_required
 from itertools import groupby
 from django.utils import timezone
 from django.db.models import Sum
+from django.contrib import messages
 from decimal import Decimal
 from operator import attrgetter
 from . models import *
@@ -36,7 +37,6 @@ def login_view(request):
             return redirect('labrequestview')
 
 
-    # Login form submission
     if request.method == 'POST':
 
         username = request.POST.get('username')
@@ -49,9 +49,7 @@ def login_view(request):
         )
 
         if user is not None:
-
             login(request, user)
-
             if user.groups.filter(name='Admin').exists():
                 return redirect('payments')
 
@@ -67,13 +65,10 @@ def login_view(request):
             elif user.groups.filter(name='Lab').exists():
                 return redirect('labrequestview')
 
-        return render(
-            request,
-            'login/login.html',
-            {'error': 'Invalid username or password'}
-        )
+        return render(request,'login/login.html',{'error': 'Invalid username or password'})
 
     return render(request, 'login/login.html')
+
 def logout_view(request):
     logout(request)
     return redirect('login')
@@ -89,6 +84,7 @@ def register_patient(request):
             patient = form.save()
             Visit.objects.create(patient=patient,status = 'nurse')
             Payment.objects.create(patient=patient, payment_type ='card', amount = servicefee.amount, status = 'paid')
+            messages.success(request, 'Patient registered successfully.')
 
             return redirect('patient_register')
 
@@ -249,6 +245,7 @@ def vital_signs(request, visit_id):
 
             visit.status = 'doctor'
             visit.save()
+            messages.success(request, f"{visit.patient.name} vital signs has sent successfully.")
 
         return redirect('nurseNewPatient')
     
@@ -326,7 +323,7 @@ def clinicalNote(request, visit_id):
 
             clinical_note.save()
             request.session.pop(session_key, None)
-            return redirect('treatPatient',visit_id=visit.id)
+            return redirect('clinicalNote',visit_id=visit.id)
 
     else:
         if clinical_note:
@@ -421,9 +418,10 @@ def send_lab_request(request, visit_id):
         
 
     lab_cart.pop(str(visit_id), None)
-    
 
     request.session['lab_cart'] = lab_cart
+    messages.success(request, 'Lab request has sent successfully.')
+    
 
     return redirect('labRequest', visit_id=visit.id)
 
@@ -476,13 +474,14 @@ def labrequestdetail(request, visit_id):
         grouped_requests.append({'request_group': group_time,'requests': list(requests)})
 
     context = {'visit': visit,'grouped_requests': grouped_requests,}
+    messages.success(request, f'{visit.patient.name} result has sent successfully.')
     return render(request,'lab/requestdetail.html',context)
 
 
 @role_required('Doctor')
 def labResult(request, visit_id):
     visit = Visit.objects.get(id = visit_id, status = 'doctor')
-    labresults = LabResult.objects.filter(lab_request__visit=visit,status='arrived').select_related('lab_request__lab_test').order_by('lab_request__request_group')
+    labresults = LabResult.objects.filter(lab_request__visit=visit,status='arrived').select_related('lab_request__lab_test').order_by('-lab_request__request_group')
 
     grouped_results = []
     for group_time, results in groupby(labresults,key=lambda x: x.lab_request.request_group):
@@ -514,7 +513,7 @@ def prescription(request, visit_id):
 
     cart = prescription_cart.get(str(visit_id),[])
     selected_prescriptions = PrescriptionTemplate.objects.filter(id__in=cart)
-    viewprescriptions = Prescription.objects.filter(visit=visit).select_related('prescription_template').order_by('prescription_group')
+    viewprescriptions = Prescription.objects.filter(visit=visit).select_related('prescription_template').order_by('-prescription_group')
     grouped_prescriptions = []
 
     for group_time, prescriptions_group in groupby(
@@ -882,19 +881,14 @@ def change_staff_password(request, user_id):
                 {
                     'staff': staff,
                     'error': 'Password cannot be empty.'
-                }
-            )
+                })
 
         staff.set_password(password)
         staff.save()
 
         return redirect('staff_list')
 
-    return render(
-        request,
-        'admin/change_password.html',
-        {'staff': staff}
-    )
+    return render(request,'admin/change_password.html',{'staff': staff})
 
 @role_required('Admin')
 def staff_list(request):
@@ -905,17 +899,10 @@ def staff_list(request):
             'Nurse',
             'Doctor',
             'Lab'
-        ]
-    ).distinct()
+        ]).distinct()
 
-    context = {
-        'staff_users': staff_users
-    }
+    context = {'staff_users': staff_users}
 
-    return render(
-        request,
-        'admin/staff_list.html',
-        context
-    )
+    return render(request,'admin/staff_list.html',context)
 
 

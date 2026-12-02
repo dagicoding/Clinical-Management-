@@ -1,66 +1,122 @@
+
+{% extends "doctor/treatPatient.html" %}
 {% load humanize %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lab Result</title>
-</head>
-<body>
-    <h1>lab result for {{visit.patient.name}}</h1>
-    <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lab Result</title>
-</head>
-<body>
-   <h2>Patient: {{ visit.patient.name }}</h2>
-{% for group in grouped_results %}
-    <h3>
-        Requested:
-        {{ group.request_group|naturaltime }}
-    </h3>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Lab Test</th>
-                <th>Result</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for labresult in group.results %}
-                <tr>
-                    <td>
-                        {{ labresult.lab_request.lab_test.name }}
-                    </td>
-                    <td>
-                        {{ labresult.result }}
-                    </td>
-                    <td>
-                        {{ labresult.get_status_display }}
-                    </td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+{% block treatment_content %}
 
-    <br>
+<div>
+    <div class="mb-4">
+        <h5 class="fw-bold mb-1">
+            Lab Results
+        </h5>
 
-{% empty %}
+        <p class="text-muted mb-0">
+            Laboratory results returned for this patient.
+        </p>
+    </div>
 
-    <p>No lab results available.</p>
 
-{% endfor %}
-    
-    
-</body>
-</html>
+    {% for group in grouped_results %}
 
-    
-    
-</body>
-</html>
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white border-bottom p-4">
+
+                <div class="d-flex justify-content-between
+                            align-items-center">
+
+                    <div>
+                        <small class="text-muted">
+                            Requested {{ group.request_group|naturaltime }}
+                        </small>
+                    </div>
+
+                    <span class="badge bg-light text-dark border">
+                        {{ group.results|length }} test{{ group.results|length|pluralize }}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            
+            <div class="card-body p-0">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th class="px-4">
+                                    Lab Test
+                                </th>
+
+                                <th>
+                                    Result
+                                </th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for labresult in group.results %}
+
+                                <tr>
+
+                                    <td class="px-4 fw-semibold">
+                                        {{ labresult.lab_request.lab_test.name }}
+                                    </td>
+
+                                    <td>
+                                        {{ labresult.result }}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <h6 class="fw-semibold text-muted mb-2">
+                    No lab results available
+                </h6>
+
+                <p class="text-muted mb-0">
+                    There are currently no laboratory results for this patient.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock treatment_content %}
+
+
+
+
+
+
+
+

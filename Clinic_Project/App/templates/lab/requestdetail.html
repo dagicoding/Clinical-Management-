@@ -1,4 +1,57 @@
+{% extends "lab/base.html" %}
 {% load humanize %}
+{% block title %} Requests {% endblock title %}
+{% block content %}
+
+    <div class="container-fluid px-0 p-4">
+
+        <div class="mb-4">
+            <h2 class="fw-bold mb-1">{{visit.patient.name}}</h2>
+        </div>
+
+        <div class="row-g-4">
+            <div class="col-sm-6 col-lg-4">
+                {% if grouped_requests %}
+                    {% for group in grouped_requests %}
+                         <p class="text-muted mb-2">Requested: {{group.request_group|naturaltime}}</p>
+                         <form method = "POST" id="resultForm">
+                            {% csrf_token %}
+                            <table class="table table-striped form-control">
+                                <thead>
+                                    <th>Lab test</th>
+                                    <th>Result</th>
+                                </thead>
+
+                                <tbody>
+                                    {% for labrequest in group.requests %}
+                                    <tr>
+                                        <td>{{ labrequest.lab_test.name }}</td>
+                                        <td>
+                                            <input class="form-control"  type="text" name="result_{{ labrequest.id }}" value="{{ labrequest.result.result }}">
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            <button type="submit" id="registerButton" class="btn text-white" style="background-color: #60BD13;">
+                            <span id="registerText">Send Result</span>
+                            <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+                         </form>
+                    {% endfor %}
+                    {% else %}
+                        <p>No pending lab requests.</p>
+                {% endif %}
+            </div>
+        </div>
+
+{% endblock content %}
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
