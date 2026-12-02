@@ -109,7 +109,7 @@
                     {% if error %}
                         <div class="alert alert-danger">{{ error }}</div>
                     {% endif %}
-                    <form method="POST">
+                    <form method="POST" id="loginForm">
                         {% csrf_token %}
                         <div class="mb-3">
                             <label class="form-label">Username</label>
@@ -123,7 +123,9 @@
                                    class="form-control"
                                    placeholder="Enter password" required>
                         </div>
-                        <button type="submit" class="btn w-100 text-white" style="background-color: #60BD13;">Login</button>
+                        
+                        <button type="submit" id="loginButton" class="btn w-100" style="background-color: #60BD13;"> <span id="loginText">Login</span>
+                        <span id="loginSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span></button>
                     </form>
                 </div>
             </div>
@@ -132,5 +134,21 @@
     </div>
     
 <script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+    document.getElementById('loginForm').addEventListener('submit', function () {
+
+        const button = document.getElementById('loginButton');
+        const text = document.getElementById('loginText');
+        const spinner = document.getElementById('loginSpinner');
+
+        button.disabled = true;
+
+        text.textContent = 'Logging in...';
+
+        spinner.classList.remove('d-none');
+
+    });
+
+</script>
 </body>
 </html>

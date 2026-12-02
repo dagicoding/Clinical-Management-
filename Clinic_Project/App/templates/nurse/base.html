@@ -24,7 +24,7 @@
                         aria-expanded="false"
                         aria-label="Toggle navigation">
 
-                    <span class="navbar-toggler-icon">=</span>
+                    <span class="navbar-toggler-icon"><img src="{% static 'images/bars-solid-full.svg' %}" alt=""></span>
                 </button>
             </div>
 
@@ -38,14 +38,17 @@
 
                     <a href="{% url 'nurseNewPatient' %}"
                        class="reception-link {% if request.resolver_match.url_name == 'nurseNewPatient' or request.resolver_match.url_name == 'nurseVital'  %}active  text-black {% endif %}">
-                        New Patient
+                        <span>New Patient</span>
+                        {% if nurseNewvisitcount > 0 %}
+                            <span class="badge bg-danger">{{ nurseNewvisitcount }}</span>
+                        {% endif %}
                     </a>
 
                     <a href="{% url 'nurseOnVisit' %}"
                        class="reception-link {% if request.resolver_match.url_name == 'nurseOnVisit' %}active  text-black {% endif %}">
                         On Visit
                     </a>
-                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 " style="margin-left: 10px;">Logout</a>
+                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
                 </nav>
             </div>
 

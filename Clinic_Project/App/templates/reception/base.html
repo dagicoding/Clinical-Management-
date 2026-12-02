@@ -24,7 +24,7 @@
                         aria-expanded="false"
                         aria-label="Toggle navigation">
 
-                    <span class="navbar-toggler-icon">=</span>
+                    <span class="navbar-toggler-icon"><img src="{% static 'images/bars-solid-full.svg' %}" alt=""></span>
                 </button>
             </div>
 
@@ -41,17 +41,23 @@
                     </a>
                     <a href="{% url 'lab_payment_list' %}"
                        class="reception-link {% if request.resolver_match.url_name == 'lab_payment_list' or request.resolver_match.url_name == 'lab_payment_detail' %}active  text-black {% endif %}">
-                        Lab Payment
+                        <span>Lab Payment</span>
+                        {% if lab_requests_count > 0 %}
+                            <span class="badge bg-danger">{{ lab_requests_count }}</span>
+                        {% endif %}
                     </a>
                     <a href="{% url 'medicationPayList' %}"
                        class="reception-link {% if request.resolver_match.url_name == 'medicationPayList' or request.resolver_match.url_name == 'medicationpaydetail'  %}active  text-black {% endif %}">
-                        Medication Payment
+                        <span>Medication Payment</span>
+                        {% if medication_pays_count > 0 %}
+                            <span class="badge bg-danger">{{ medication_pays_count }}</span>
+                        {% endif %}
                     </a>
                     <a href="#"
                        class="reception-link {% if request.resolver_match.url_name == 'med' %}active  text-black {% endif %}">
                         Other Payment
                     </a>
-                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 " style="margin-left: 10px;">Logout</a>
+                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2" style="margin-left: 10px;">Logout</a>
                 </nav>
             </div>
 

@@ -162,7 +162,8 @@ def confirm_lab_payment(request, visit_id):
 @role_required('Reception')
 def medicationpayment(request):
     medications = Medication.objects.filter(status = 'not_paid')
-    context = {'medications' : medications}
+    medcount = Medication.objects.filter(status = 'not_paid').count()
+    context = {'medications' : medications, 'medcount' : medcount}
     return render(request, 'reception/medicationpayment.html',context)
 
 @role_required('Reception')
@@ -187,10 +188,8 @@ def medicationconfirm(request, visit_id):
                     amount=medication.price,
                     status='paid')
         
-        visit.status = 'completed'
         medication.status = 'paid'
         medication.save()
-        visit.save()
 
         return redirect('medicationPayList')
 
@@ -211,7 +210,7 @@ def nurseOnVisit(request):
         status='paid',
         is_administered=False
     )
-    visits = Visit.objects.filter(status='completed'
+    visits = Visit.objects.filter(status='doctor'
     ).annotate(
         has_pending_medication=Exists(pending_medications)
     ).filter(

@@ -29,21 +29,15 @@
 
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body" style="border: 1px dashed #60BD13;">
-                            <h5 class="fw-bold mb-3">
-                                {{ visit.patient.name }}
-                            </h5>
-
+                            <h5 class="fw-bold mb-3">{{ visit.patient.name }}</h5>
                             <button type="button"
                                     class="btn btn-primary w-100"
                                     data-bs-toggle="modal"
                                     data-bs-target="#medicationModal{{ visit.id }}"
                                     style="background-color: #60BD13;"
                                     >View Medication</button>
-
                         </div>
-
                     </div>
-
                 </div>
 
 
@@ -54,27 +48,14 @@
                      aria-hidden="true">
 
                     <div class="modal-dialog modal-dialog-centered">
-
                         <div class="modal-content">
-
                             <div class="modal-header">
-
-                                <h5 class="modal-title">
-                                    Medication
-                                </h5>
-
-                                <button type="button"
-                                        class="btn-close"
-                                        data-bs-dismiss="modal">
-                                </button>
-
+                                <h5 class="modal-title">Medication</h5>
+                                <button type="button"class="btn-close"data-bs-dismiss="modal"></button>
                             </div>
 
-
                             <div class="modal-body">
-
-                                <p class="text-muted mb-3">
-                                    Patient:
+                                <p class="text-muted mb-3">Patient:
                                     <strong>
                                         {{ visit.patient.name }}
                                     </strong>
@@ -82,61 +63,30 @@
 
 
                                 {% for med in visit.medication_set.all %}
-
                                     {% if med.status == 'paid' and not med.is_administered %}
-
                                         <div class="d-flex
                                                     justify-content-between
                                                     align-items-center
                                                     border rounded
                                                     p-3 mb-2">
-
-                                            <span class="fw-semibold">
-                                                {{ med.medication_name }}
-                                            </span>
-
-                                            <form action="{% url 'administer' med.id %}"
-                                                  method="POST">
-
+                                            <span class="fw-semibold">{{ med.medication_name }}</span>
+                                            <form action="{% url 'administer' med.id %}"method="POST">
                                                 {% csrf_token %}
-
-                                                <button type="submit"
-                                                        class="btn btn-success btn-sm">
-                                                    Administer
-                                                </button>
-
+                                                <button type="submit" class="btn btn-success btn-sm">Administer</button>
                                             </form>
-
                                         </div>
-
                                     {% endif %}
-
                                 {% endfor %}
-
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
-
             {% endif %}
-
         {% empty %}
-
             <div class="text-center py-5">
-
-                <h5 class="text-muted">
-                    No medications to administer.
-                </h5>
-
+                <h5 class="text-muted">No medications to administer.</h5>
             </div>
-
         {% endfor %}
-
     </div>
-
 </div>
-
 {% endblock %}
