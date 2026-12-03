@@ -10,6 +10,12 @@
 </head>
 <body>
 <div class="container-fluid">
+
+
+
+
+
+
     <div class="row min-vh-100">
 
         <div class="col-md-3 col-lg-2 reception-sidebar">
@@ -46,8 +52,16 @@
                     </a>
                      <a href="{% url 'patientHistory' %}"
                        class="reception-link {% if request.resolver_match.url_name == 'patientHistory' or request.resolver_match.url_name == 'patientDetail' %}active  text-black {% endif %}">
-                       Patient History
-                    </a> 
+                       Patient History 
+                    </a>
+                    <a href="{% url 'labrtestSetting' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'labrtestSetting' %}active  text-black {% endif %}">
+                       Lab Setting 
+                    </a>
+                    <a href="{% url 'staff_list' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'staff_list' or request.resolver_match.url_name == 'create_staff' or request.resolver_match.url_name == 'change_staff_password' %}active  text-black {% endif %}">
+                        User Setting
+                    </a>
                      
                     <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
                 </nav>
@@ -78,15 +92,42 @@
         });
 
     });
-    document.getElementById('resultForm').addEventListener('submit', function () {
+    document.getElementById('loading').addEventListener('submit', function () {
         const button = document.getElementById('registerButton');
         const text = document.getElementById('registerText');
         const spinner = document.getElementById('registerSpinner');
         button.disabled = true;
-        text.textContent = 'Sending...';
+        text.textContent = 'Loading...';
         spinner.classList.remove('d-none');
 
     });
+    document.getElementById('loading2').addEventListener('submit', function () {
+        const button = document.getElementById('registerButton2');
+        const text = document.getElementById('registerText2');
+        const spinner = document.getElementById('registerSpinner2');
+        button.disabled = true;
+        text.textContent = 'Loading...';
+        spinner.classList.remove('d-none');
+
+    });
+    document.getElementById('loading3').addEventListener('submit', function () {
+        const button = document.getElementById('registerButton3');
+        const text = document.getElementById('registerText3');
+        const spinner = document.getElementById('registerSpinner3');
+        button.disabled = true;
+        text.textContent = 'Loading...';
+        spinner.classList.remove('d-none');
+
+    });
+
+        
+    function showContent(id) {
+        document.getElementById(id).style.display = "block";
+    }      
+
+    function hideContent(id) {
+        document.getElementById(id).style.display = "none";
+    }
 </script>
 
 </body>

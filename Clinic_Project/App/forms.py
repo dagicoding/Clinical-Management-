@@ -119,6 +119,12 @@ class LabtestForm(forms.ModelForm):
     class Meta:
         model = LabTest
         fields = ['category', 'name', 'price', 'reference_number']
+        widgets = {
+            'category' : forms.Select(attrs={'class' : 'form-control' }),
+            'name' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'price' : forms.NumberInput(attrs={'class' : 'form-control'}),
+            'reference_number' : forms.TextInput(attrs={'class' : 'form-control'}),
+        }
 
 class LabCategoryForm(forms.ModelForm):
     class Meta: 
@@ -129,19 +135,21 @@ class LabCategoryForm(forms.ModelForm):
 
 
 class StaffUserForm(forms.ModelForm):
-    password = forms.CharField(widget=forms.PasswordInput)
-    confirm_password = forms.CharField(widget=forms.PasswordInput)
-
+    username = forms.CharField( help_text='', widget=forms.TextInput(attrs={'class' : 'form-control'}))
+    password = forms.CharField(widget=forms.PasswordInput(attrs={'class' : 'form-control'}) )
+    confirm_password = forms.CharField(widget=forms.PasswordInput(attrs={'class' : 'form-control'}))
     ROLE_CHOICES = [
         ('Reception', 'Reception'),
         ('Nurse', 'Nurse'),
         ('Doctor', 'Doctor'),
         ('Lab', 'Lab'),
     ]
-    role = forms.ChoiceField(choices=ROLE_CHOICES)
+    role = forms.ChoiceField(choices=ROLE_CHOICES,widget=forms.Select(attrs={'class': 'form-select'}))
+
     class Meta:
         model = User
         fields = ['username', 'password', 'confirm_password', 'role']
+       
 
     def clean(self):
         cleaned_data = super().clean()

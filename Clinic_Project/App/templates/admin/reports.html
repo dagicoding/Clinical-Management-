@@ -1,4 +1,5 @@
 {% extends "admin/layout.html" %}
+{% load humanize %}
 {% block title %} Reports {% endblock title %}
 {% block content %}
 
@@ -84,7 +85,7 @@
                     </small>
 
                     <h2 class="fw-bold mt-2 mb-0">
-                        {{ daily_visits }}
+                        {{ daily_visits|intcomma }}
                     </h2>
 
                     <small class="text-muted">
@@ -109,7 +110,7 @@
                     </small>
 
                     <h2 class="fw-bold mt-2 mb-0">
-                        {{ monthly_visits }}
+                        {{ monthly_visits|intcomma }}
                     </h2>
 
                     <small class="text-muted">
@@ -134,7 +135,7 @@
                     </small>
 
                     <h2 class="fw-bold mt-2 mb-0">
-                        {{ daily_income }}
+                        {{ daily_income|intcomma }}
                     </h2>
 
                     <small class="text-muted">
@@ -159,7 +160,7 @@
                     </small>
 
                     <h2 class="fw-bold mt-2 mb-0">
-                        {{ monthly_income }}
+                        {{ monthly_income|intcomma }}
                     </h2>
 
                     <small class="text-muted">
@@ -189,7 +190,7 @@
                             </small>
 
                             <h2 class="fw-bold mt-2 mb-0">
-                                {{ total_visits }}
+                                {{ total_visits|intcomma }}
                             </h2>
 
                         </div>

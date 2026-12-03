@@ -1,4 +1,5 @@
 {% extends "admin/layout.html" %}
+{% load humanize %}
 {% block title %} Payments {% endblock title %}
 {% block content %}
 
@@ -164,7 +165,7 @@
             </small>
 
             <h2 class="fw-bold mt-2 mb-0">
-                {{ total }} ETB
+                {{ total|intcomma }} ETB
             </h2>
 
         </div>

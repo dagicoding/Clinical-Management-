@@ -40,7 +40,7 @@
             <button type="submit"class="btn btn-outline-primary px-4">Add to note</button>
         </form>
 
-        <form method="POST">
+        <form method="POST" id="resultForm">
 
             {% csrf_token %}
 
@@ -66,7 +66,9 @@
 
             <div class="d-flex justify-content-end mt-4">
 
-                <button type="submit" class="btn px-4 text-white" style="background-color: #60BD13;">Save Clinical Note</button>
+                <button type="submit" id="registerButton" class="btn text-white" style="background-color: #60BD13;">
+                <span id="registerText">Save Clinical Note </span>
+                <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
             </div>
 
         </form>

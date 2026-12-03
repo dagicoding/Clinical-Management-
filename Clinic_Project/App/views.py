@@ -331,6 +331,7 @@ def clinicalNote(request, visit_id):
 
             clinical_note.save()
             request.session.pop(session_key, None)
+            messages.success(request, 'Clinical note saved.')
             return redirect('clinicalNote',visit_id=visit.id)
 
     else:
@@ -733,6 +734,7 @@ def labrtestSetting(request):
         if category.is_valid():
             category.save()
 
+        messages.success(request, 'Registered')
         return redirect('labrtestSetting')
     else:
         form = LabtestForm()
@@ -750,7 +752,7 @@ def labtestUpdate(request , labtest_id):
         labtest.price = request.POST.get('price')
         labtest.reference_number = request.POST.get('reference_number')
         labtest.save()
-
+    messages.success(request, f'Lab Test Updated.')
     return redirect('labrtestSetting')
 
 from django.db.models import Sum
@@ -899,6 +901,7 @@ def change_staff_password(request, user_id):
         staff.set_password(password)
         staff.save()
 
+        messages.success(request, 'password changed Successfully.')
         return redirect('staff_list')
 
     return render(request,'admin/change_password.html',{'staff': staff})

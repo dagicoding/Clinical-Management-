@@ -166,7 +166,7 @@ class Prescription(models.Model):
 class Medication(models.Model):
     visit = models.ForeignKey(Visit, on_delete=models.CASCADE)
     medication_name = models.CharField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(max_digits=10, decimal_places=0)
     status_choice = [('not_paid' , 'Not Paid'), ('paid' ,'Paid')]
     status = models.CharField(max_length=10, default='not_paid')
     is_administered = models.BooleanField(default=False)

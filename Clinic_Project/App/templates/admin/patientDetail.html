@@ -9,9 +9,9 @@
         <div>
             <h2 class="fw-bold mb-1">Patient History</h2>
 
-            <p class="text-muted mb-1"> Card Number: <b><span class="btn btn-warning btn-sm">{{ visit.patient.card_number }}</span></b></p>
+            <p class="text-muted mb-3"> Card Number: <b><span class="btn btn-warning btn-sm">{{ visit.patient.card_number }}</span></b></p>
 
-            <small class="text-muted">Last visit: {{ visit.visit_date|naturaltime }}</small>
+            <p class="text-muted">Last visit: <b>{{ visit.visit_date|naturaltime }}</p></b>
         </div>
 
         <span class="badge bg-light text-dark border fs-6 px-3 py-2">{{ visit.status }}</span>
@@ -586,17 +586,7 @@
 </div>
 
 
-<script>
 
-function showContent(id) {
-    document.getElementById(id).style.display = "block";
-}
-
-function hideContent(id) {
-    document.getElementById(id).style.display = "none";
-}
-
-</script>
 
 
 {% endblock content %}
