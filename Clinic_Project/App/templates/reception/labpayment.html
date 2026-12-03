@@ -9,6 +9,41 @@
 
 <div class="container-fluid px-0 p-4">
 
+    {% if messages %}
+    <div class="toast-container position-fixed top-0 start-50 p-3"
+         style="z-index: 1080;">
+
+        {% for message in messages %}
+
+            <div class="toast align-items-center text-white border-0" style="background-color: #60BD13;"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true">
+
+                <div class="d-flex">
+
+                    <div class="toast-body">
+                        {{ message }}
+                    </div>
+
+                    <button type="button"
+                            class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast">
+                    </button>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+{% endif %}
+
+
+
+
+
     <div class="mb-4">
         <h2 class="fw-bold mb-1">
             Lab Request Payments

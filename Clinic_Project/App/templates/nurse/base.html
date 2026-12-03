@@ -40,7 +40,7 @@
                        class="reception-link {% if request.resolver_match.url_name == 'nurseNewPatient' or request.resolver_match.url_name == 'nurseVital'  %}active  text-black {% endif %}">
                         <span>New Patient</span>
                         {% if nurseNewvisitcount > 0 %}
-                            <span class="badge bg-danger">{{ doctorVisitCount }}</span>
+                            <span class="badge bg-danger">{{ nurseNewvisitcount }}</span>
                         {% endif %}
                     </a>
 

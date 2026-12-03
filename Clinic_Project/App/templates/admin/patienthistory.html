@@ -1,3 +1,171 @@
+{% extends "admin/layout.html" %}
+{% block title %} Search Patient {% endblock title %}
+{% block content %}
+
+<div class="container-fluid px-0">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">
+            Patient History
+        </h2>
+
+        <p class="text-muted mb-0">
+            Search and view patient history.
+        </p>
+    </div>
+
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-5">
+
+                    <form method="GET">
+
+                        <label for="visitDate"
+                               class="form-label fw-semibold">
+                            Visit Date
+                        </label>
+
+                        <div class="d-flex gap-2">
+
+                            <input
+                                type="date"
+                                id="visitDate"
+                                name="date"
+                                value="{% if selected_date %}{{ selected_date|date:'Y-m-d' }}{% endif %}"
+                                class="form-control">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary px-4">
+                                Load
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <div class="col-md-7">
+
+                    <form method="GET">
+
+                        <label for="patientSearch"
+                               class="form-label fw-semibold">
+                            Patient Search
+                        </label>
+
+                        <div class="d-flex gap-2">
+
+                            <input
+                                type="text"
+                                id="patientSearch"
+                                name="search"
+                                class="form-control"
+                                placeholder="Name, phone or card number"
+                                value="{{ search }}">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary px-4">
+                                Search
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="row g-4">
+
+        {% for visit in visits %}
+
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4 d-flex flex-column">
+
+                        <small class="text-muted mb-1">
+                            Patient
+                        </small>
+
+                        <h5 class="fw-bold mb-4">
+                            {{ visit.patient.name }}
+                        </h5>
+
+                        <a
+                            href="{% url 'patientDetail' visit.id %}"
+                            class="btn w-100 mt-auto text-white" style="background-color: #60BD13;">
+                            View History
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body text-center py-5">
+
+                        <h5 class="fw-semibold mb-2">
+                            No records found
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            No patient visits match your search.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock content %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

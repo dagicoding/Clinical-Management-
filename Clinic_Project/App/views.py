@@ -19,7 +19,7 @@ def login_view(request):
     if request.user.is_authenticated:
 
         if request.user.groups.filter(name='Admin').exists():
-            return redirect('payments')
+            return redirect('reports')
 
         elif request.user.groups.filter(name='Reception').exists():
             return redirect('patient_register')
@@ -44,7 +44,7 @@ def login_view(request):
         if user is not None:
 
             roles = [
-                ('Admin', 'payments'),
+                ('Admin', 'reports'),
                 ('Reception', 'patient_register'),
                 ('Nurse', 'nurseOnVisit'),
                 ('Doctor', 'doctorVisits'),
@@ -153,7 +153,7 @@ def confirm_lab_payment(request, visit_id):
 
 
         lab_requests.update(status='paid')
-        
+        messages.success(request, f'{total}.birr confirmed.')
         return redirect('lab_payment_list')
     
     context = {'visit': visit,'lab_requests': lab_requests,'total': total,}
@@ -192,7 +192,7 @@ def medicationconfirm(request, visit_id):
         
         medication.status = 'paid'
         medication.save()
-
+        messages.success(request, f'{medication.price}.birr Confirmed')
         return redirect('medicationPayList')
 
 def medicationDelete(request, visit_id):
@@ -201,6 +201,7 @@ def medicationDelete(request, visit_id):
 
     if request.method == "POST":
         medication.delete()
+        messages.success(request, 'Medication Deleted.')
         return redirect('medicationPayList')
 
 
@@ -229,7 +230,8 @@ def administer(request, medication_id):
     if request.method == "POST":
         medication.is_administered = True
         medication.save(update_fields=['is_administered'])
-
+    
+    messages.success(request, f'{medication.visit.patient.name} medication administered.')
     return redirect('nurseOnVisit')
 
 
@@ -251,7 +253,7 @@ def vital_signs(request, visit_id):
 
             visit.status = 'doctor'
             visit.save()
-            messages.success(request, f"{visit.patient.name} vital signs has sent successfully.")
+            messages.success(request, f"{visit.patient.name} vital signs has saved successfully.")
 
         return redirect('nurseNewPatient')
     

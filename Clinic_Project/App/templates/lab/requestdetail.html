@@ -10,13 +10,13 @@
         </div>
 
         <div class="row-g-4">
-            <div class="col-sm-6 col-lg-4">
+            <div class="col-sm-6 ">
                 {% if grouped_requests %}
                     {% for group in grouped_requests %}
                          <p class="text-muted mb-2">Requested: {{group.request_group|naturaltime}}</p>
-                         <form method = "POST" id="resultForm">
+                         <form method = "POST" id="resultForm" class="form-control ">
                             {% csrf_token %}
-                            <table class="table table-striped form-control">
+                            <table class="table table-striped">
                                 <thead>
                                     <th>Lab test</th>
                                     <th>Result</th>
