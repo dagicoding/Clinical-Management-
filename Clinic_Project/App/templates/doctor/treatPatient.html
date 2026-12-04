@@ -52,7 +52,7 @@
             </h2>
 
             <p class="text-muted mb-2">
-                20 years,{{visit.patient.city}}, phone {{ visit.patient.phone }}
+                {{visit.patient.age}} years,{{visit.patient.city}}, phone {{ visit.patient.phone }}
             </p>
 
             {% if visit.patient.allergy %}
@@ -265,7 +265,7 @@
                 </tr>
                 <tr>
                     <th>Age</th>
-                    <td>{{visit.patient.date_of_birth}}</td>
+                    <td>{{visit.patient.age}}</td>
                 </tr>
                 <tr>
                     <th>Allergy</th>

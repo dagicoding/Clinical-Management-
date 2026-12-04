@@ -1,19 +1,51 @@
+from django.shortcuts import redirect
 from functools import wraps
+from datetime import timedelta
+
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.utils import timezone
+from django.contrib.auth import logout
+
+from .models import RoleSession
 
 
 def role_required(role):
+
     def decorator(view_func):
 
         @login_required
         @wraps(view_func)
         def wrapper(request, *args, **kwargs):
 
-            if request.user.groups.filter(name=role).exists():
-                return view_func(request, *args, **kwargs)
+            # Check user's role
+            if not request.user.groups.filter(name=role).exists():
+                raise PermissionDenied
 
-            raise PermissionDenied
+            # Find this user's active role session
+            role_session = RoleSession.objects.filter(
+                role=role,
+                user=request.user,
+                session_key=request.session.session_key
+            ).first()
+
+            # No valid role session
+            if not role_session:
+                logout(request) 
+                return redirect('login')
+
+            # Check 30-minute timeout
+            timeout = timezone.now() - timedelta(minutes=30)
+
+            if role_session.last_active < timeout:
+
+                role_session.delete()
+
+                logout(request)
+
+                return redirect('login')
+
+            return view_func(request, *args, **kwargs)
 
         return wrapper
 

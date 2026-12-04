@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.decorators import login_required 
 from .decorators import role_required
+from datetime import timedelta
 from itertools import groupby
 from django.utils import timezone
 from django.db.models import Sum
@@ -11,6 +12,9 @@ from decimal import Decimal
 from operator import attrgetter
 from . models import *
 from . forms import *
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+
 
 
 
@@ -33,13 +37,16 @@ def login_view(request):
         elif request.user.groups.filter(name='Lab').exists():
             return redirect('labrequestview')
 
-
     if request.method == 'POST':
 
         username = request.POST.get('username')
         password = request.POST.get('password')
 
-        user = authenticate(request,username=username,password=password)
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
 
         if user is not None:
 
@@ -55,20 +62,47 @@ def login_view(request):
 
                 if user.groups.filter(name=role).exists():
 
-                    role_session = RoleSession.objects.filter(role=role).first()
+                    # Check for an existing role session
+                    role_session = RoleSession.objects.filter(
+                        role=role
+                    ).first()
 
                     if role_session:
-                        return render(request,'login/login.html',{'error': f'The {role} section is currently being used.'})
+
+                        timeout = timezone.now() - timedelta(minutes=30)
+
+                        # Remove expired role session
+                        if role_session.last_active < timeout:
+                            role_session.delete()
+
+                        else:
+                            return render(
+                                request,
+                                'login/login.html',
+                                {
+                                    'error': f'The {role} section is currently being used.'
+                                }
+                            )
+
                     login(request, user)
+
+                    request.session.save()
 
                     RoleSession.objects.create(
                         role=role,
                         user=user,
-                        session_key=request.session.session_key)
+                        session_key=request.session.session_key
+                    )
 
                     return redirect(redirect_url)
 
-        return render(request,'login/login.html',{'error': 'Invalid username or password'})
+        return render(
+            request,
+            'login/login.html',
+            {
+                'error': 'Invalid username or password'
+            }
+        )
 
     return render(request, 'login/login.html')
 
@@ -80,6 +114,43 @@ def logout_view(request):
 
     return redirect('login')
 
+
+
+
+@require_POST
+def heartbeat(request):
+
+    if not request.user.is_authenticated:
+        return JsonResponse({'status': 'logged_out'}, status=401)
+
+    role_session = RoleSession.objects.filter(
+        user=request.user,
+        session_key=request.session.session_key
+    ).first()
+
+    if not role_session:
+        logout(request)
+        return JsonResponse({'status': 'session_expired'}, status=401)
+
+    # Check whether the role session has expired
+    timeout = timezone.now() - timedelta(minutes=30)
+
+    if role_session.last_active < timeout:
+        role_session.delete()
+        logout(request)
+
+        return JsonResponse(
+            {'status': 'session_expired'},
+            status=401
+        )
+    
+    role_session.last_active = timezone.now()
+    role_session.save(update_fields=['last_active'])
+
+    return JsonResponse({'status': 'active'})
+
+
+
 @role_required('Reception')
 def register_patient(request):
     servicefee = ServiceFee.objects.first()
@@ -87,7 +158,9 @@ def register_patient(request):
         form = PatientForm(request.POST)
         if form.is_valid():
 
-            patient = form.save()
+            patient = form.save(commit=False)
+            patient.dob = (timezone.localdate().year - patient.age)    
+            patient.save()
             Visit.objects.create(patient=patient,status = 'nurse')
             Payment.objects.create(patient=patient, payment_type ='card', amount = servicefee.amount, status = 'paid')
             messages.success(request, 'Patient registered successfully.')
@@ -194,7 +267,8 @@ def medicationconfirm(request, visit_id):
         medication.save()
         messages.success(request, f'{medication.price}.birr Confirmed')
         return redirect('medicationPayList')
-
+    
+@role_required('Reception')
 def medicationDelete(request, visit_id):
     visit = Visit.objects.get(id=visit_id)
     medication = Medication.objects.filter(visit = visit ,status = 'not_paid')
@@ -204,6 +278,24 @@ def medicationDelete(request, visit_id):
         messages.success(request, 'Medication Deleted.')
         return redirect('medicationPayList')
 
+    
+
+@role_required('Reception')
+def otherPayments(request):
+    if request.method == "POST":
+        form = OtherPaymentForm(request.POST)
+        if form.is_valid():
+            form.save()
+            name = form.cleaned_data['name']
+            amount = form.cleaned_data['amount']
+            Payment.objects.create( patient_name = name , amount = amount ,status = 'paid', payment_type = 'other')
+            messages.success(request, 'other payment Saved.')
+            return redirect('otherpayments')
+    else:
+        form = OtherPaymentForm()
+
+    context = {'form' : form}
+    return render(request,'reception/otherpayments.html', context)
 
 from django.db.models import Exists, OuterRef
 @role_required('Nurse')
@@ -721,8 +813,28 @@ def reports(request):
     return render(request, 'admin/reports.html', context)
 
 
+
+@role_required('Admin')
+def serviceFeeUpdate(request):
+    fee = ServiceFee.objects.all()
+    servicefee = ServiceFee.objects.first()
+    if request.method == "POST":
+        serviceform = ServiceFeeForm(request.POST, instance=servicefee)
+        if serviceform.is_valid():
+            serviceform.save()
+            messages.success(request, 'Card Payment updated.')
+            return redirect('labrtestSetting')
+    else:
+        serviceform = ServiceFeeForm(instance=servicefee)
+    context = {'serviceform' : serviceform, 'servicefee' : servicefee , 'fee' : fee}
+    return render(request, 'admin/labrtestSetting.html', context)
+
+
+
+
 @role_required('Admin')
 def labrtestSetting(request):
+    serviceFee = ServiceFee.objects.all()
     labtests = LabTest.objects.all()
 
     if request.method == "POST":
@@ -740,7 +852,7 @@ def labrtestSetting(request):
         form = LabtestForm()
         category = LabCategoryForm()
 
-    context = {'form' : form, 'labtests' : labtests, 'category' : category}
+    context = {'form' : form, 'labtests' : labtests, 'category' : category, 'serviceFee' : serviceFee}
     return render(request, 'admin/labrtestSetting.html', context)
 
 
@@ -785,7 +897,7 @@ from datetime import datetime
 from django.db.models import Q
 
 
-@role_required('Admin')
+@role_required('Doctor')
 def patientHistory(request):
     visits = Visit.objects.select_related('patient').all()
     selected_date = request.GET.get('date')

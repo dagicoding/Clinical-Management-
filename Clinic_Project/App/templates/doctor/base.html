@@ -44,6 +44,7 @@
                             <span class="badge bg-danger">{{ doctorVisitCount }}</span>
                         {% endif %}
                     </a>
+                    
 
                     <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
                 </nav>
@@ -85,6 +86,84 @@
         spinner.classList.remove('d-none');
 
     });
+
+    let lastActivity = Date.now();
+
+const inactivityLimit = 30 * 60 * 1000;
+
+function getCookie(name) {
+    let cookieValue = null;
+
+    if (document.cookie) {
+        const cookies = document.cookie.split(';');
+
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(
+                    cookie.substring(name.length + 1)
+                );
+                break;
+            }
+        }
+    }
+
+    return cookieValue;
+}
+
+function checkSession() {
+
+    const now = Date.now();
+
+    // Check browser inactivity
+    if (now - lastActivity >= inactivityLimit) {
+        window.location.href = "{% url 'logout' %}";
+        return;
+    }
+
+    fetch("{% url 'heartbeat' %}", {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        if (response.status === 401) {
+            window.location.href = "{% url 'login' %}";
+        }
+    })
+    .catch(error => {
+        console.error('Session check failed:', error);
+    });
+}
+
+// Track user activity
+[
+    'mousemove',
+    'mousedown',
+    'keydown',
+    'scroll',
+    'touchstart',
+    'click'
+].forEach(event => {
+    document.addEventListener(event, () => {
+        lastActivity = Date.now();
+    }, { passive: true });
+});
+
+// Check every minute
+setInterval(checkSession, 60 * 1000);
+
+// Check immediately when returning to the browser
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        checkSession();
+    }
+});
+
+window.addEventListener('pageshow', checkSession);
 </script>
 
 </body>

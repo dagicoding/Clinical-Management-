@@ -4,7 +4,11 @@
 
 <div class="container-fluid px-0">
 
-    {% for message in messages %}
+   {% if messages %}
+    <div class="toast-container position-fixed top-0 start-50 p-3"
+         style="z-index: 1080;">
+
+        {% for message in messages %}
 
             <div class="toast align-items-center text-white border-0" style="background-color: #60BD13;"
                  role="alert"
@@ -27,6 +31,9 @@
             </div>
 
         {% endfor %}
+
+    </div>
+{% endif %}
 
 
     <div class="mb-4">

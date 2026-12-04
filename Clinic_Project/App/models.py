@@ -3,7 +3,8 @@ from django.utils import timezone
 
 class Patient(models.Model):
     name = models.CharField(max_length=100)
-    date_of_birth = models.DateField()
+    age = models.PositiveBigIntegerField()
+    dob = models.PositiveIntegerField()
     Sex_choice = [
         ('M', 'Male'),
         ('F', "Female")
@@ -31,7 +32,8 @@ class Patient(models.Model):
         return self.name
 
 class Payment(models.Model):
-    patient = models.ForeignKey(Patient ,on_delete=models.CASCADE)
+    patient = models.ForeignKey(Patient ,on_delete=models.CASCADE, null=True, blank=True,)
+    patient_name = models.CharField(max_length=100, blank=True)
     amount = models.DecimalField(max_digits=10 , decimal_places=0)  
     PAYMENT_TYPES = [
         ('card' , 'card'),
@@ -48,8 +50,14 @@ class Payment(models.Model):
     def __str__(self):
         return f'{self.patient.name} {self.payment_type} {self.amount}'
 
+class OtherPayment(models.Model):
+    name = models.CharField(max_length=100)
+    reason = models.CharField(max_length=100)
+    amount = models.DecimalField(max_digits=10, decimal_places=0)
+    payment_date = models.DateTimeField(auto_now_add = True)
+
 class ServiceFee(models.Model):
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    amount = models.DecimalField(max_digits=10, decimal_places=0)
 
     def __str__(self):
         return f"card fee- {self.amount}"
@@ -113,7 +121,7 @@ class LabTest(models.Model):
     category = models.ForeignKey(LabCategory, on_delete=models.PROTECT, related_name='lab_tests')
     name = models.CharField(max_length=200)
     price = models.DecimalField(max_digits=10, decimal_places=0)
-    reference_number = models.CharField()
+    reference_number = models.CharField(default='')
 
     def __str__(self):
         return self.name

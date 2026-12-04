@@ -4,11 +4,13 @@ from . models import *
 
 
 class PatientForm(forms.ModelForm):
+    age = forms.IntegerField(min_value=0,max_value=120,widget=forms.NumberInput(attrs={'class': 'form-control'}))
+
     class Meta:
         model = Patient
         fields = [
             'name',
-            'date_of_birth',
+            'age',
             'sex',
             'allergy',
             'zone',
@@ -18,7 +20,7 @@ class PatientForm(forms.ModelForm):
         ]
         widgets = {
             'name' : forms.TextInput(attrs={'class' : 'form-control'}),
-            'date_of_birth': forms.DateInput(attrs={'type' : "Date", 'class' : 'form-control'}),
+            'age' : forms.NumberInput(attrs={'class' : 'form-control'}),
             'sex' : forms.Select(attrs={'class' : 'form-control'}),
             'allergy' : forms.TextInput(attrs={'class' : 'form-control'}),
             'zone' : forms.TextInput(attrs={'class' : 'form-control'}),
@@ -28,6 +30,26 @@ class PatientForm(forms.ModelForm):
 
 
         }
+
+class ServiceFeeForm(forms.ModelForm):
+    class Meta:
+        model = ServiceFee
+        fields = ['amount']
+        widgets = {
+            'amount' : forms.NumberInput(attrs={'class' : 'form-control' })
+        }
+class OtherPaymentForm(forms.ModelForm):
+    class Meta:
+        model =  OtherPayment
+        fields = ['name','reason', 'amount']
+        labels = {'name' : 'Patient Name'}
+        widgets = {
+            'name' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'reason' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'amount' : forms.NumberInput(attrs={'class' : 'form-control'}),
+        }
+
+    
 
 
 class VitalSignForm(forms.ModelForm):
