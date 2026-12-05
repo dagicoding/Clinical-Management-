@@ -36,7 +36,7 @@ class ServiceFeeForm(forms.ModelForm):
         model = ServiceFee
         fields = ['amount']
         widgets = {
-            'amount' : forms.NumberInput(attrs={'class' : 'form-control' })
+            'amount' : forms.NumberInput(attrs={'class' : 'form-control' ,'placeholder' : 'Update Card payment price'})
         }
 class OtherPaymentForm(forms.ModelForm):
     class Meta:

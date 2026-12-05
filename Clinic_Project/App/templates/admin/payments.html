@@ -116,9 +116,13 @@
                         {% for payment in payments %}
 
                             <tr>
-
+                                
                                 <td class="px-4 fw-semibold">
-                                    {{ payment.patient.name }}
+                                    {% if payment.patient_name  %}
+                                        <p>{{ payment.patient_name }}</p>
+                                    {% else %}
+                                        {{ payment.patient.name }}
+                                    {% endif %}
                                 </td>
 
                                 <td>

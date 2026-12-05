@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Doctor {% endblock %}</title>
+    <title>{% block title %}Register{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
 </head>
@@ -15,7 +15,7 @@
         <div class="col-md-3 col-lg-2 reception-sidebar">
 
             <div class="reception-mobile-header">
-                <h4>Hi, Doctor</h4>
+                <h4>Hi, Reception</h4>
                 <button class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
@@ -29,24 +29,39 @@
             </div>
 
             <div class="reception-title">
-                <h4>Hi, Doctor</h4>
+                <h4>Hi, Reception</h4>
             </div>
 
 
             <div class="collapse d-md-block" id="receptionMenu">
                 <nav class="reception-nav">
-
-                    <a href="{% url 'doctorVisits' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'doctorVisits' or  request.resolver_match.url_name == 'treatPatient' or  request.resolver_match.url_name == 'clinicalNote' or  request.resolver_match.url_name == 'labRequest' or  request.resolver_match.url_name == 'labresults' or  request.resolver_match.url_name == 'prescription' or  request.resolver_match.url_name == 'medication'  or  request.resolver_match.url_name == 'certificate'    %}active  text-black 
-                       {% endif %}">
-                        <span>On Visit</span>
-                        {% if doctorVisitCount > 0  %}
-                            <span class="badge bg-danger">{{ doctorVisitCount }}</span>
+                    <a href="{% url 'patient_register' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'patient_register' %}active  text-black {% endif %}">
+                        Patient Registration
+                    </a>
+                    <a href="{% url 'lab_payment_list' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'lab_payment_list' or request.resolver_match.url_name == 'lab_payment_detail' %}active  text-black {% endif %}">
+                        <span>Lab Payment</span>
+                        {% if lab_requests_count > 0 %}
+                            <span class="badge bg-danger">{{ lab_requests_count }}</span>
                         {% endif %}
                     </a>
-                    
-
-                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
+                    <a href="{% url 'medicationPayList' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'medicationPayList' or request.resolver_match.url_name == 'medicationpaydetail'  %}active  text-black {% endif %}">
+                        <span>Medication Payment</span>
+                        {% if medication_pays_count > 0 %}
+                            <span class="badge bg-danger">{{ medication_pays_count }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{% url 'otherpayments' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'otherpayments' %}active  text-black {% endif %}">
+                        Other Payment
+                    </a>
+                    <a href="{% url 'patientHistory' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'patientHistory' or request.resolver_match.url_name == 'patientDetail' %}active  text-black {% endif %}">
+                       Patient History 
+                    </a>
+                    <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2" style="margin-left: 10px;">Logout</a>
                 </nav>
             </div>
 
@@ -67,7 +82,7 @@
 
 <script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
 <script>
-
+    
     document.addEventListener('DOMContentLoaded', function () {
     const toasts = document.querySelectorAll('.toast');
     toasts.forEach(function (toastElement) {
@@ -76,16 +91,22 @@
         });
     });
 
+     document.getElementById('patientRegisterForm').addEventListener('submit', function () {
 
-    document.getElementById('resultForm').addEventListener('submit', function () {
         const button = document.getElementById('registerButton');
         const text = document.getElementById('registerText');
         const spinner = document.getElementById('registerSpinner');
+
         button.disabled = true;
+
         text.textContent = 'Loading...';
+
         spinner.classList.remove('d-none');
 
     });
+
+
+
 
     let lastActivity = Date.now();
 
@@ -165,6 +186,7 @@ document.addEventListener('visibilitychange', () => {
 
 window.addEventListener('pageshow', checkSession);
 </script>
+
 
 </body>
 </html>

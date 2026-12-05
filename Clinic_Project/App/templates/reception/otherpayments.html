@@ -1,4 +1,4 @@
-{% extends "reception/base.html" %}
+{% extends "reception/layout.html" %}
 {% block title %} Other Payments {% endblock title %}
 {% block content %}
 <div class="container-fluid px-0 p-4">
@@ -50,7 +50,7 @@
             {% csrf_token %}
             {{form.as_p}}
             <button type="submit" id="registerButton" class="btn text-white" style="background-color: #60BD13;">
-             <span id="registerText"> Register Patient</span>
+             <span id="registerText">Save</span>
              <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
         </form>
     </div>

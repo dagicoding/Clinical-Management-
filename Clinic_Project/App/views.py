@@ -757,7 +757,7 @@ def certificateView(request, visit_id):
                 certificate.save()
 
                 messages.success(request, 'Certificate Saved.')
-                return redirect('treatPatient',visit_id=visit.id)
+                return redirect('certificate',visit_id=visit.id)
     else:
     
             if hasattr(visit, 'certificate'):
@@ -893,11 +893,16 @@ def payments(request):
     }
     return render(request,'admin/payments.html',context)
 
+def get_user_role(user):
+    roles = ['Admin', 'Reception', 'Nurse', 'Doctor', 'Lab']
+
+    return user.groups.filter(name__in=roles).values_list('name', flat=True).first()
+
+from .decorators  import roles_required
 from datetime import datetime
 from django.db.models import Q
 
-
-@role_required('Doctor')
+@roles_required('Admin', 'Reception', 'Nurse', 'Doctor', 'Lab')
 def patientHistory(request):
     visits = Visit.objects.select_related('patient').all()
     selected_date = request.GET.get('date')
@@ -922,11 +927,11 @@ def patientHistory(request):
         'selected_date': selected_date,
         'search': search,
         'visits': visits,
+        'role': get_user_role(request.user),
     }
-    return render(request,'admin/patienthistory.html',context)
+    return render(request,'history/patienthistory.html',context)
 
-
-@role_required('Admin')
+@roles_required('Admin', 'Reception', 'Nurse', 'Doctor', 'Lab')
 def patientDetail(request, visit_id):
     visit = Visit.objects.get(id=visit_id)
     vitalsigns = VitalSigns.objects.filter(visit=visit)
@@ -958,8 +963,9 @@ def patientDetail(request, visit_id):
         'prescription_groups': prescription_groups,
         'medications': medications,
         'certificates': certificates,
+        'role': get_user_role(request.user),
     }
-    return render(request,'admin/patientDetail.html',context)
+    return render(request,'history/patientDetail.html',context)
 
 
 @role_required('Admin')

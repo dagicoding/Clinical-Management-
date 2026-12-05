@@ -87,7 +87,7 @@
                         <h4 class="fw-bold">Card Payment <span class=" fw-bold btn btn-primary btn-sm"> {% for fee in serviceFee %} {{fee.amount}}.birr{% endfor %}</span></h4>
                         <form action="{% url 'serviceFeeUpdate' %}" method = "POST">
                             {% csrf_token %}
-                            <input type="text" name="amount" value="{{fee}}" class="form-control">
+                            <input type="text" name="amount" value="{{fee}}" class="form-control" placeholder="card payment price">
                             <button class="mt-2 btn text-white" style="background-color: #60BD13;">update</button>
 
                         </form>

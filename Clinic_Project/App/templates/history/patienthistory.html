@@ -1,4 +1,4 @@
-{% extends "admin/layout.html" %}
+{% extends role|add:"/layout.html" %}
 {% block title %} Search Patient {% endblock title %}
 {% block content %}
 

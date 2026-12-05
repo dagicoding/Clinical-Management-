@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Nurse{% endblock %}</title>
+    <title>{% block title %}Lab {% endblock %}</title>
     <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
 </head>
@@ -15,7 +15,7 @@
         <div class="col-md-3 col-lg-2 reception-sidebar">
 
             <div class="reception-mobile-header">
-                <h4>Hi, Nurse</h4>
+                <h4>Hi, Lab</h4>
                 <button class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
@@ -29,28 +29,22 @@
             </div>
 
             <div class="reception-title">
-                <h4>Hi, Nurse</h4>
+                <h4>Hi, Lab</h4>
             </div>
 
 
             <div class="collapse d-md-block" id="receptionMenu">
                 <nav class="reception-nav">
 
-                    <a href="{% url 'nurseNewPatient' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'nurseNewPatient' or request.resolver_match.url_name == 'nurseVital'  %}active  text-black {% endif %}">
-                        <span>New Patient</span>
-                        {% if nurseNewvisitcount > 0 %}
-                            <span class="badge bg-danger">{{ nurseNewvisitcount }}</span>
-                        {% endif %}
+                    <a href="{% url 'labrequestview' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'labrequestview' or request.resolver_match.url_name == 'labrequestdetail'  %}active  text-black {% endif %}">
+                        On Visit
+                    </a>
+                    <a href="{% url 'patientHistory' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'patientHistory' or request.resolver_match.url_name == 'patientDetail' %}active  text-black {% endif %}">
+                       Patient History 
                     </a>
 
-                    <a href="{% url 'nurseOnVisit' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'nurseOnVisit' %}active  text-black {% endif %}">
-                        <span>On Visit</span>
-                        {% if medicationCount > 0  %}
-                            <span class="badge bg-danger">{{ medicationCount }}</span>
-                        {% endif %}
-                    </a>
                     <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
                 </nav>
             </div>
@@ -73,35 +67,22 @@
 <script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
 <script>
      document.addEventListener('DOMContentLoaded', function () {
-
         const toasts = document.querySelectorAll('.toast');
-
         toasts.forEach(function (toastElement) {
-
-            const toast = new bootstrap.Toast(toastElement, {
-                delay: 3000
-            });
-
+            const toast = new bootstrap.Toast(toastElement, {delay: 3000});
             toast.show();
-
         });
 
     });
-    document.getElementById('VitalsaveForm').addEventListener('submit', function () {
-
+    document.getElementById('resultForm').addEventListener('submit', function () {
         const button = document.getElementById('registerButton');
         const text = document.getElementById('registerText');
         const spinner = document.getElementById('registerSpinner');
-
         button.disabled = true;
-
-        text.textContent = 'Saving...';
-
+        text.textContent = 'Sending...';
         spinner.classList.remove('d-none');
 
     });
-
-
 
     let lastActivity = Date.now();
 
@@ -180,6 +161,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('pageshow', checkSession);
+
 </script>
 
 </body>

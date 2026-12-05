@@ -9,13 +9,14 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
 
-        <form action="{% url 'medication' visit.id %}" method="POST">
+        <form action="{% url 'medication' visit.id %}" method="POST" id="resultForm">
             {% csrf_token %}
             {{ form.as_p }}
             <div class="text-end">
-                <button type="submit" class="btn px-4 text-white" style="background-color: #60BD13;">
-                    Send
-                </button>
+                <button type="submit" id="registerButton" class="btn text-white" style="background-color: #60BD13;">
+                <span id="registerText">Send </span>
+                <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+            </div>
             </div>
         </form>
 
