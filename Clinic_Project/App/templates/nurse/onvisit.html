@@ -1,5 +1,5 @@
 {% extends "nurse/layout.html" %}
-
+{% load humanize %}
 {% block title %}
     On Visit
 {% endblock %}
@@ -46,7 +46,7 @@
 
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body" style="border: 1px dashed #60BD13;">
-                            <h5 class="fw-bold mb-3">{{ visit.patient.name }}</h5>
+                            <h5 class="fw-bold mb-3">{{ visit.patient.name }}  <small class="btn text-muted btn-sm">{% for medication in medications  %}{{medication.requested_at|naturaltime}}{% endfor %} </small></h5>
                             <button type="button"
                                     class="btn btn-primary w-100"
                                     data-bs-toggle="modal"

@@ -145,7 +145,7 @@ class LabtestForm(forms.ModelForm):
             'category' : forms.Select(attrs={'class' : 'form-control' }),
             'name' : forms.TextInput(attrs={'class' : 'form-control'}),
             'price' : forms.NumberInput(attrs={'class' : 'form-control'}),
-            'reference_number' : forms.TextInput(attrs={'class' : 'form-control'}),
+            'reference_number' : forms.TextInput(attrs={'class' : 'form-control' , 'required' : False}),
         }
 
 class LabCategoryForm(forms.ModelForm):

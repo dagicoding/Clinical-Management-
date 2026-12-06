@@ -61,6 +61,7 @@
                     <form method="POST" id="loading">
 
                         {% csrf_token %}
+                        <input type="hidden" name="form_type" value="category">
 
                         <div class="mb-3">
 
@@ -114,9 +115,11 @@
                         Add a new laboratory test.
                     </p>
 
-                    <form method="POST" id="loading2">
+                    <form method="POST" id="loading2" action= "{% url 'labrtestSetting' %}">
 
                         {% csrf_token %}
+                        <input type="hidden" name="form_type" value="labtest">
+                        
 
                         {{ form.as_p }}
 

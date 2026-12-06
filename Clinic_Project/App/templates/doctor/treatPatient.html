@@ -69,7 +69,7 @@
 
         <form action="{% url 'completeVisit' visit.id %}" method="POST">
             {% csrf_token %}
-            <button type="submit" class="btn px-4 text-white" style="background-color: #60BD13;">Complete</button>
+            <button type="submit" class="btn btn-danger px-4 text-white">Complete</button>
         </form>
     </div>
 

@@ -90,7 +90,7 @@
 
     <div class="row g-4">
 
-        {% for visit in visits %}
+        {% for patient in patients  %}
 
             <div class="col-sm-6 col-lg-4 col-xl-3">
 
@@ -103,11 +103,11 @@
                         </small>
 
                         <h5 class="fw-bold mb-4">
-                            {{ visit.patient.name }}
+                            {{ patient.name }}
                         </h5>
 
                         <a
-                            href="{% url 'patientDetail' visit.id %}"
+                            href="{% url 'patientDetail' patient.id %}"
                             class="btn w-100 mt-auto text-white" style="background-color: #60BD13;">
                             View History
                         </a>

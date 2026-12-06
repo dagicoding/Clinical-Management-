@@ -121,7 +121,7 @@ class LabTest(models.Model):
     category = models.ForeignKey(LabCategory, on_delete=models.PROTECT, related_name='lab_tests')
     name = models.CharField(max_length=200)
     price = models.DecimalField(max_digits=10, decimal_places=0)
-    reference_number = models.CharField(default='')
+    reference_number = models.CharField(default='0')
 
     def __str__(self):
         return self.name

@@ -62,7 +62,6 @@ def login_view(request):
 
                 if user.groups.filter(name=role).exists():
 
-                    # Check for an existing role session
                     role_session = RoleSession.objects.filter(
                         role=role
                     ).first()
@@ -71,7 +70,7 @@ def login_view(request):
 
                         timeout = timezone.now() - timedelta(minutes=30)
 
-                        # Remove expired role session
+                        
                         if role_session.last_active < timeout:
                             role_session.delete()
 
@@ -132,7 +131,6 @@ def heartbeat(request):
         logout(request)
         return JsonResponse({'status': 'session_expired'}, status=401)
 
-    # Check whether the role session has expired
     timeout = timezone.now() - timedelta(minutes=30)
 
     if role_session.last_active < timeout:
@@ -239,7 +237,7 @@ def medicationpayment(request):
     medications = Medication.objects.filter(status = 'not_paid')
     medcount = Medication.objects.filter(status = 'not_paid').count()
     context = {'medications' : medications, 'medcount' : medcount}
-    return render(request, 'reception/medicationpayment.html',context)
+    return render(request, 'reception/medicationpayment.html',context) 
 
 @role_required('Reception')
 def medicationPaydetail(request, visit_id):
@@ -300,19 +298,20 @@ def otherPayments(request):
 from django.db.models import Exists, OuterRef
 @role_required('Nurse')
 def nurseOnVisit(request):
+    medications = Medication.objects.filter(status='paid', is_administered = False)
     pending_medications = Medication.objects.filter(
         visit=OuterRef('pk'),
         status='paid',
         is_administered=False
     )
-    visits = Visit.objects.filter(status='doctor'
+    visits = Visit.objects.filter(status__in= ['doctor','completed']
     ).annotate(
         has_pending_medication=Exists(pending_medications)
     ).filter(
         has_pending_medication=True
     ).prefetch_related('medication_set')
 
-    context = {'visits': visits,}
+    context = {'visits': visits, 'medications' : medications }
     return render(request, 'nurse/onvisit.html', context)
 
 @role_required('Nurse')
@@ -381,7 +380,33 @@ def complete_visit(request, visit_id):
     if request.method == "POST":
             visit.status = 'completed'
             visit.save()
+    messages.success(request, f'{visit.patient.name} visit completed.')
     return redirect('doctorVisits')
+
+def markIncomplete(request, patient_id):
+
+    if request.method != 'POST':
+        return redirect('patientDetail', patient_id=patient_id)
+
+    patient = get_object_or_404(Patient, id=patient_id)
+
+    latest_visit = Visit.objects.filter(
+        patient=patient
+    ).order_by('-visit_date', '-id').first()
+
+    if not latest_visit or latest_visit.status != 'completed':
+        messages.warning(request, 'The latest visit is not completed.')
+        return redirect('patientDetail', patient_id=patient.id)
+
+    Visit.objects.create(
+        patient=patient,
+        status='nurse',
+        visit_date=timezone.now()
+    )
+
+    messages.success(request, 'New visit created successfully.')
+
+    return redirect('patientDetail', patient_id=patient.id)
 
 
 @role_required('Doctor')
@@ -838,21 +863,41 @@ def labrtestSetting(request):
     labtests = LabTest.objects.all()
 
     if request.method == "POST":
-        form = LabtestForm(request.POST)
-        if form.is_valid():
-            form.save()
+        form_type = request.POST.get('form_type')
 
-        category = LabCategoryForm(request.POST)
-        if category.is_valid():
-            category.save()
+        if form_type == 'labtest':
+            form = LabtestForm(request.POST)
+            category = LabCategoryForm()
 
-        messages.success(request, 'Registered')
-        return redirect('labrtestSetting')
+            if form.is_valid():
+                form.save()
+                messages.success(request, 'Lab test registered successfully.')
+                return redirect('labrtestSetting')
+
+        elif form_type == 'category':
+            category = LabCategoryForm(request.POST)
+            form = LabtestForm()
+
+            if category.is_valid():
+                category.save()
+                messages.success(request, 'Category registered successfully.')
+                return redirect('labrtestSetting')
+
+        else:
+            form = LabtestForm()
+            category = LabCategoryForm()
+
     else:
         form = LabtestForm()
         category = LabCategoryForm()
 
-    context = {'form' : form, 'labtests' : labtests, 'category' : category, 'serviceFee' : serviceFee}
+    context = {
+        'form': form,
+        'labtests': labtests,
+        'category': category,
+        'serviceFee': serviceFee
+    }
+
     return render(request, 'admin/labrtestSetting.html', context)
 
 
@@ -901,60 +946,114 @@ def get_user_role(user):
 from .decorators  import roles_required
 from datetime import datetime
 from django.db.models import Q
+from django.db.models import Q, Count, Max, Exists, OuterRef
 
 @roles_required('Admin', 'Reception', 'Nurse', 'Doctor', 'Lab')
 def patientHistory(request):
-    visits = Visit.objects.select_related('patient').all()
-    selected_date = request.GET.get('date')
+
+    patients = Patient.objects.all()
+
+    selected_date = request.GET.get('date', '')
     search = request.GET.get('search', '').strip()
 
     if selected_date:
         try:
-            selected_date = datetime.strptime(selected_date,'%Y-%m-%d').date()
-            visits = visits.filter(visit_date__date=selected_date)
+            date_value = datetime.strptime(
+                selected_date, '%Y-%m-%d'
+            ).date()
+
+            matching_visits = Visit.objects.filter(
+                patient=OuterRef('pk'),
+                visit_date__date=date_value
+            )
+
+            patients = patients.annotate(
+                has_visit=Exists(matching_visits)
+            ).filter(has_visit=True)
 
         except ValueError:
-            selected_date = None
+            selected_date = ''
 
     if search:
-        visits = visits.filter(
-            Q(patient__name__icontains=search) |
-            Q(patient__phone__icontains=search) |
-            Q(patient__card_number__endswith=search))
+        patients = patients.filter(
+            Q(name__icontains=search) |
+            Q(phone__icontains=search) |
+            Q(card_number__icontains=search)
+        )
+    
+    patients = patients.annotate(
+        total_visits=Count('visit', distinct=True),
+        last_visit=Max('visit__visit_date')
+    ).order_by('-last_visit')
 
-    visits = visits.order_by('-visit_date')
     context = {
+        'patients': patients,
         'selected_date': selected_date,
         'search': search,
-        'visits': visits,
         'role': get_user_role(request.user),
+        'role_layout': get_user_role(request.user).lower(),
     }
-    return render(request,'history/patienthistory.html',context)
+
+    return render(request, 'history/patienthistory.html', context)
 
 @roles_required('Admin', 'Reception', 'Nurse', 'Doctor', 'Lab')
-def patientDetail(request, visit_id):
-    visit = Visit.objects.get(id=visit_id)
+def patientDetail(request, patient_id):
+    patient = get_object_or_404(Patient, id=patient_id)
+
+    visits = Visit.objects.filter(patient=patient).order_by('-visit_date', '-id')
+
+    latest_visit = visits.first()
+    can_create_new_visit = (latest_visit is not None and latest_visit.status == 'completed')
+
+    selected_visit_id = request.GET.get('visit')
+
+    if selected_visit_id:
+        visit = get_object_or_404(
+        visits,
+        id=selected_visit_id
+    )
+    else:
+        visit = visits.first()
+
+    if not visit:
+        messages.info(request, 'This patient has no visits yet.')
+        return redirect('patienthistory')
+
     vitalsigns = VitalSigns.objects.filter(visit=visit)
     clinicalnotes = ClinicalNote.objects.filter(visit=visit)
     labrequests = LabRequest.objects.filter(visit=visit)
 
-    labresults = LabResult.objects.filter(lab_request__visit=visit).select_related('lab_request','lab_request__lab_test').order_by('lab_request__request_group')
-
+    labresults = LabResult.objects.filter(lab_request__visit=visit).select_related('lab_request', 'lab_request__lab_test').order_by('lab_request__request_group')
     prescriptions = Prescription.objects.filter(visit=visit).select_related('prescription_template').order_by('prescription_group')
-    medications = Medication.objects.filter(visit=visit, status = 'paid')
+
+    medications = Medication.objects.filter(visit=visit, status='paid')
+
     certificates = Certificate.objects.filter(visit=visit)
 
     lab_result_groups = []
-    for group, results in groupby(labresults,key=attrgetter('lab_request.request_group')):
-        lab_result_groups.append({'group': group,'results': list(results)})
 
+    for group, results in groupby(
+        labresults,
+        key=attrgetter('lab_request.request_group')):
+        lab_result_groups.append({
+            'group': group,
+            'results': list(results)
+        })
 
     prescription_groups = []
 
-    for group, prescriptions_group in groupby(prescriptions,key=attrgetter('prescription_group')):
-        prescription_groups.append({'group': group,'prescriptions': list(prescriptions_group)})
+    for group, prescriptions_group in groupby(
+        prescriptions,
+        key=attrgetter('prescription_group')
+    ):
+        prescription_groups.append({
+            'group': group,
+            'prescriptions': list(prescriptions_group)
+        })
 
     context = {
+        'patient': patient,
+        'visits': visits,
         'visit': visit,
         'vitalsigns': vitalsigns,
         'clinicalnotes': clinicalnotes,
@@ -963,9 +1062,13 @@ def patientDetail(request, visit_id):
         'prescription_groups': prescription_groups,
         'medications': medications,
         'certificates': certificates,
+        'latest_visit': latest_visit,
+        'can_create_new_visit': can_create_new_visit,
         'role': get_user_role(request.user),
+        'role_layout': get_user_role(request.user).lower(),
     }
-    return render(request,'history/patientDetail.html',context)
+
+    return render(request, 'history/patientDetail.html', context)
 
 
 @role_required('Admin')

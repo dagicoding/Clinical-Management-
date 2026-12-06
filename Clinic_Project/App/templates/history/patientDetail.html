@@ -3,7 +3,65 @@
 {% block title %} Patient History{% endblock title %}
 {% block content %}
 
-<div class="container-fluid px-0 p-4">
+<div class="container-fluid px-0 p-1">
+
+    <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3">
+
+        <form method="GET"
+              action="{% url 'patientDetail' patient.id %}">
+
+            <div class="row align-items-end g-3">
+
+                <div class="col-md-8">
+
+                    <label class="form-label fw-semibold">
+                        Select Patient Visit
+                    </label>
+
+                    <select name="visit" class="form-select">
+
+                        {% for item in visits %}
+                            <option value="{{ item.id }}"
+                                {% if item.id == visit.id %}selected{% endif %}>
+
+                                {{ item.visit_date|naturaltime }} 
+
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <button type="submit"
+                            class="btn text-white w-100"
+                            style="background-color: #60BD13;">
+                        View Selected Visit
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
 
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
@@ -14,7 +72,24 @@
             <p class="text-muted">Last visit: <b>{{ visit.visit_date|naturaltime }}</p></b>
         </div>
 
-        <span class="badge bg-light text-dark border fs-6 px-3 py-2">{{ visit.status }}</span>
+        {% if can_create_new_visit and visit.id == latest_visit.id %}
+
+            <form method="POST"
+                  action="{% url 'markincomplete' patient.id %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    New Visit
+                </button>
+            
+            </form>
+        {% else %}
+            <span class="badge bg-light text-dark border fs-6 px-3 py-2">{{ visit.status }}</span>
+        {% endif %}
+
+        
 
     </div>
 
