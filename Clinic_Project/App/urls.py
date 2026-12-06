@@ -26,6 +26,7 @@ urlpatterns = [
     path('doctor/lab-request/<int:visit_id>/add/<int:test_id>/',views.add_lab_test,name='add_lab_test'),
     path('doctor/lab-request/<int:visit_id>/delete/<int:test_id>/',views.delete_lab_test,name='delete_lab_test'),
     path('doctor/lab-request/<int:visit_id>/send/',views.send_lab_request,name='send_lab_request'),
+    path('order/', views.patientvisitOrder, name = 'order'),
     path('lab/', views.labrequestview, name = 'labrequestview'),
     path('lab_requests/<int:visit_id>/',views.labrequestdetail,name='labrequestdetail'),
     path('labresult/<int:visit_id>/', views.labResult, name = 'labresults'),

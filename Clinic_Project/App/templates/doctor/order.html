@@ -1,0 +1,224 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Waiting</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'images/icon.png' %}">
+    <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
+
+    <style>
+        body {
+            background-color: #f3f6f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .page-header {
+            background-color: #60BD13;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        }
+
+        .page-header h1 {
+            font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .queue-container {
+            padding: 30px 5%;
+        }
+
+        .queue-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .queue-summary h3 {
+            font-weight: 700;
+            color: #263b20;
+        }
+
+        .patient-count {
+            background: #e3f5d5;
+            color: #367c0c;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .patient-card {
+            background: white;
+            border: none;
+            border-left: 8px solid #60BD13;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .patient-card .card-body {
+            padding: 10px 10px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .queue-number {
+            width: 70px;
+            height: 70px;
+            background: #60BD13;
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .patient-name {
+            font-size: clamp(22px, 2.5vw, 34px);
+            font-weight: 700;
+            color: #263b20;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .patient-status {
+            font-size: 16px;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 30px;
+            white-space: nowrap;
+        }
+
+        .ready {
+            background: #0ee243;
+            color: #ffffff;
+        }
+
+        .waiting {
+            background: #fff1d6;
+            color: #986400;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 65px 20px;
+            text-align: center;
+            border-radius: 15px;
+            color: #6c757d;
+        }
+
+        .empty-state h2 {
+            color: #c50f0f;
+            font-weight: 700;
+        }
+
+        .page-footer {
+            text-align: center;
+            padding: 20px;
+            color: #788273;
+            font-size: 16px;
+        }
+        .readyback {
+            animation: readyPulse 2s infinite ease-in-out;
+            border-radius: 10px;
+        }
+
+        @keyframes readyPulse {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(7, 223, 61, 0.692);
+            }
+            50% {
+                box-shadow: 0 0 18px rgb(0, 253, 63);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .patient-card .card-body {
+                padding: 15px;
+                gap: 12px;
+            }
+
+            .queue-number {
+                width: 52px;
+                height: 52px;
+                font-size: 23px;
+            }
+
+            .patient-status {
+                font-size: 12px;
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="page-header">
+        <h1>Doctor Waiting Queue</h1>
+        <p class="mb-0 mt-2 fs-5">Please wait for your turn</p>
+    </header>
+
+    <main class="queue-container">
+
+        <div class="queue-summary">
+            <h3>Patient Order</h3>
+        </div>
+
+        {% for visit in visits %}
+            <div class="card patient-card">
+                <div class="card-body {% if visit.has_lab_result %}readyback{% endif %} ">
+
+                    <div class="queue-number">
+                        {{ forloop.counter }}
+                    </div>
+
+                    <h2 class="patient-name">
+                        {{ visit.patient.name }}
+                    </h2>
+
+                    {% if visit.has_lab_result %}
+                        <span class="patient-status ready">
+                            Results Ready
+                        </span>
+                    {% else %}
+                        <span class="patient-status waiting">
+                            Waiting
+                        </span>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <h2>No Patients Waiting</h2>
+                <p class="fs-5 mb-0">
+                    There are currently no patients in the doctor queue.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </main>
+
+    <footer class="page-footer">
+        Thank you for your patience.
+    </footer>
+
+</body>
+</html>

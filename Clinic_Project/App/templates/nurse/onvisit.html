@@ -46,7 +46,7 @@
 
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body" style="border: 1px dashed #60BD13;">
-                            <h5 class="fw-bold mb-3">{{ visit.patient.name }}  <small class="btn text-muted btn-sm">{% for medication in medications  %}{{medication.requested_at|naturaltime}}{% endfor %} </small></h5>
+                            <h5 class="fw-bold mb-3">{{ visit.patient.name }} </small></h5>
                             <button type="button"
                                     class="btn btn-primary w-100"
                                     data-bs-toggle="modal"
@@ -74,8 +74,13 @@
                             <div class="modal-body">
                                 <p class="text-muted mb-3">Patient:
                                     <strong>
-                                        {{ visit.patient.name }}
+                                        {{ visit.patient.name }} 
                                     </strong>
+                                    {% for med in visit.medication_set.all %}
+                                        {% if med.status == 'paid' and not med.is_administered %}
+                                            <small class = "text-muted">{{med.requested_at|naturaltime}}</small>
+                                        {% endif %}
+                                        {% endfor %}
                                 </p>
 
 

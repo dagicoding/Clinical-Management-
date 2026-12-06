@@ -295,6 +295,27 @@ def otherPayments(request):
     context = {'form' : form}
     return render(request,'reception/otherpayments.html', context)
 
+def patientvisitOrder(request):
+
+    arrived_results = LabResult.objects.filter(
+        lab_request__visit=OuterRef('pk'),
+        status='arrived'
+    )
+
+    visits = (
+        Visit.objects
+        .filter(status='doctor')
+        .annotate(
+            has_lab_result=Exists(arrived_results)
+        )
+        .order_by('-has_lab_result', 'visit_date')
+        .select_related('patient')
+    )
+
+    return render(request, 'doctor/order.html', {
+        'visits': visits
+    })
+
 from django.db.models import Exists, OuterRef
 @role_required('Nurse')
 def nurseOnVisit(request):
@@ -303,7 +324,7 @@ def nurseOnVisit(request):
         visit=OuterRef('pk'),
         status='paid',
         is_administered=False
-    )
+    ).order_by('-requested_at')
     visits = Visit.objects.filter(status__in= ['doctor','completed']
     ).annotate(
         has_pending_medication=Exists(pending_medications)
@@ -405,7 +426,6 @@ def markIncomplete(request, patient_id):
     )
 
     messages.success(request, 'New visit created successfully.')
-
     return redirect('patientDetail', patient_id=patient.id)
 
 

@@ -149,7 +149,7 @@
       <div class="lower">
         <div class="sign">
           <p style="margin: 0;">Dr. Signature: ___________</p>
-          <p style="margin: 4px 0 0 0;">Date: <label style="font-size: 13px; border-bottom: 1px solid black;"> {% for prescription in prescriptions %}{{prescription.prescribed_at}}{% endfor %}</label></p>
+          <p style="margin: 4px 0 0 0;">Date: <label style="font-size: 13px; border-bottom: 1px solid black;"> {% for prescription in prescriptions %}{{prescription.prescribed_at|date:" M d Y"}}{% endfor %}</label></p>
         </div>
         <div class="fotter">
           <hr>

@@ -55,15 +55,8 @@
                 {{visit.patient.age}} years,{{visit.patient.city}}, phone {{ visit.patient.phone }}
             </p>
 
-            {% if visit.patient.allergy %}
-                <span class="badge bg-warning text-dark">
-                    Allergy: {{ visit.patient.allergy }}
-                </span>
-            {% else %}
-                <span class="badge bg-light text-secondary border">
-                    No allergy recorded
-                </span>
-            {% endif %}
+            <span class="badge bg-warning text-dark">Card No: {{ visit.patient.card_number }}</span>
+            
 
         </div>
 

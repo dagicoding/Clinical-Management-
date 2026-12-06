@@ -216,7 +216,7 @@
         <p class="mb-1"><span class="fw-semibold">Dr. Name and Signature:</span> ___________________</p>
         <p class="mb-0">
           <span class="fw-semibold">Date:</span>
-          <span class="date-value">{{ certificate.created_date }}</span>
+          <span class="date-value">{{ certificate.created_date|date:" M d Y" }}</span>
         </p>
       </div>
 
