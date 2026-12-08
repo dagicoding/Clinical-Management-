@@ -183,11 +183,11 @@
           </tr>
           <tr>
             <td colspan="2"><span class="fw-bold">DOB:</span> <b>{{ visit.patient.dob }}</b></td>
-            <td><span class="fw-bold">Allergy:</span><b> </b></td>
+            <td style="font-size: 14px;"><span class="fw-bold">CardNo:</span> <b>{{ visit.patient.card_number }}</b></td>
           </tr>
           <tr>
             <td colspan="2"><span class="fw-bold">DX:</span></td>
-            <td style="font-size: 14px;"><span class="fw-bold">CardNo:</span> <b>{{ visit.patient.card_number }}</b></td>
+            <td><span class="fw-bold">Allergy:</span><b> </b></td>
           </tr>
         </tbody>
       </table>
@@ -216,7 +216,7 @@
         <p class="mb-1"><span class="fw-semibold">Dr. Name and Signature:</span> ___________________</p>
         <p class="mb-0">
           <span class="fw-semibold">Date:</span>
-          <span class="date-value">{{ certificate.created_date|date:" M d Y" }}</span>
+          <span class="date-value">{{ certificate.created_date}}</span>
         </p>
       </div>
 

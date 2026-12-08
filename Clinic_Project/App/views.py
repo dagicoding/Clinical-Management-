@@ -14,7 +14,7 @@ from . models import *
 from . forms import *
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-
+from django.db.models import Count
 
 
 
@@ -501,11 +501,14 @@ def add_complaint(request, visit_id):
 @role_required('Doctor')
 def labRequest(request, visit_id):
 
-    visit = Visit.objects.get(id=visit_id,status='doctor')
-    labtests = LabTest.objects.all()
+    visit = Visit.objects.get(id=visit_id, status='doctor')
+
+    labtests = (LabTest.objects.annotate(request_count=Count('request')).order_by('-request_count', 'name'))
     lab_cart = request.session.get('lab_cart', {})
     cart = lab_cart.get(str(visit_id), [])
+   
     selected_tests = LabTest.objects.filter(id__in=cart)
+
     total = sum(test.price for test in selected_tests)
 
     context = {
@@ -515,7 +518,7 @@ def labRequest(request, visit_id):
         'total': total
     }
 
-    return render(request,'doctor/labrequest.html',context)
+    return render(request, 'doctor/labrequest.html', context)
 
 
 @role_required('Doctor')
@@ -608,7 +611,7 @@ def labrequestdetail(request, visit_id):
                 labresult.result = result_text
                 labresult.status = 'arrived'
                 labresult.save()
-
+        messages.success(request, f'{visit.patient.name} result has sent successfully.')
         return redirect('labrequestview')
 
     grouped_requests = []
@@ -620,7 +623,6 @@ def labrequestdetail(request, visit_id):
         grouped_requests.append({'request_group': group_time,'requests': list(requests)})
 
     context = {'visit': visit,'grouped_requests': grouped_requests,}
-    messages.success(request, f'{visit.patient.name} result has sent successfully.')
     return render(request,'lab/requestdetail.html',context)
 
 
@@ -759,7 +761,7 @@ def print_prescription(request, visit_id, prescription_id):
     prescriptions = Prescription.objects.filter(visit=visit_id,prescription_group=prescription.prescription_group).select_related('prescription_template')
 
     visit = get_object_or_404(Visit, id=visit_id)
-    context = {'visit': visit,'prescriptions': prescriptions,}
+    context = {'visit': visit,'prescriptions': prescriptions,  'prescription' : prescription}
 
     return render(request, 'doctor/print.html', context)
 

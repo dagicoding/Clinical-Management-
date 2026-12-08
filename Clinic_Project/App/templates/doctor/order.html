@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="1">
+    <meta http-equiv="refresh" content="60">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Doctor Waiting</title>
     <link rel="icon" type="image/x-icon" href="{% static 'images/icon.png' %}">
@@ -136,14 +136,7 @@
             border-radius: 10px;
         }
 
-        @keyframes readyPulse {
-            0%, 100% {
-                box-shadow: 0 0 5px rgba(7, 223, 61, 0.692);
-            }
-            50% {
-                box-shadow: 0 0 18px rgb(0, 253, 63);
-            }
-        }
+        
 
         @media (max-width: 600px) {
             .patient-card .card-body {
