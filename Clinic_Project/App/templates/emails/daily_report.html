@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Clinic Report</title>
+</head>
+
+<body style="margin:0; padding:0; background:#f3f5f7;
+             font-family:Arial,Helvetica,sans-serif; color:#333;">
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       style="background:#f3f5f7; padding:30px 10px;">
+    <tr>
+        <td align="center">
+
+            <table width="600" cellpadding="0" cellspacing="0"
+                   style="max-width:600px; width:100%;
+                          background:#ffffff; border-radius:10px;
+                          overflow:hidden;">
+
+                <!-- Header -->
+                <tr>
+                    <td style="background:#60BD13; padding:28px;
+                               text-align:center; color:#ffffff;">
+                        <h1 style="margin:0; font-size:25px;">
+                            CLINIC DAILY REPORT
+                        </h1>
+                        <p style="margin:10px 0 0; font-size:14px;">
+                            {{ report_date }}
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- Introduction -->
+                <tr>
+                    <td style="padding:25px 25px 10px;">
+                        <h2 style="font-size:19px; margin:0 0 10px;">
+                            Daily Overview
+                        </h2>
+                        <p style="font-size:14px; line-height:1.6;
+                                  color:#666; margin:0;">
+                            Dear Manager,<br><br>
+                            Here is the daily activity and financial
+                            summary of the clinic.
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- Visit Summary -->
+                <tr>
+                    <td style="padding:15px 25px;">
+                        <h3 style="font-size:16px; margin:0 0 15px;">
+                            Patient Visit Summary
+                        </h3>
+
+                        <table width="100%" cellpadding="8"
+                               cellspacing="0">
+                            <tr>
+                                <td width="33%"
+                                    style="background:#eef5ff;
+                                           text-align:center;
+                                           border-radius:6px;">
+                                    <div style="font-size:25px;
+                                                font-weight:bold;
+                                                color:#2563eb;">
+                                        {{ total_visits }}
+                                    </div>
+                                    <div style="font-size:12px;
+                                                color:#555;">
+                                        Total Visits
+                                    </div>
+                                </td>
+
+                                <td width="33%"
+                                    style="background:#eaf8ef;
+                                           text-align:center;
+                                           border-radius:6px;">
+                                    <div style="font-size:25px;
+                                                font-weight:bold;
+                                                color:#198754;">
+                                        {{ completed_visits }}
+                                    </div>
+                                    <div style="font-size:12px;
+                                                color:#555;">
+                                        Completed
+                                    </div>
+                                </td>
+
+                                <td width="33%"
+                                    style="background:#fff5e6;
+                                           text-align:center;
+                                           border-radius:6px;">
+                                    <div style="font-size:25px;
+                                                font-weight:bold;
+                                                color:#d97706;">
+                                        {{ pending_visits }}
+                                    </div>
+                                    <div style="font-size:12px;
+                                                color:#555;">
+                                        Pending
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Financial Summary -->
+                <tr>
+                    <td style="padding:15px 25px;">
+                        <h3 style="font-size:16px; margin:0 0 15px;">
+                            Financial Summary
+                        </h3>
+
+                        <table width="100%" cellpadding="12"
+                               cellspacing="0"
+                               style="border-collapse:collapse;
+                                      font-size:14px;">
+
+                            <tr style="background:#f8f9fa;">
+                                <td>Card Registration Income</td>
+                                <td align="right">
+                                    <strong>{{ card_income|floatformat:0 }} ETB</strong>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Laboratory Income</td>
+                                <td align="right">
+                                    <strong>{{ lab_income|floatformat:0 }} ETB</strong>
+                                </td>
+                            </tr>
+
+                            <tr style="background:#f8f9fa;">
+                                <td>Medication Income</td>
+                                <td align="right">
+                                    <strong>{{ medication_income|floatformat:0 }} ETB</strong>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Other Payments</td>
+                                <td align="right">
+                                    <strong>{{ other_income|floatformat:0 }} ETB</strong>
+                                </td>
+                            </tr>
+
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Total Income -->
+                <tr>
+                    <td style="padding:10px 25px 25px;">
+                        <table width="100%" cellpadding="20"
+                               cellspacing="0"
+                               style="background:#eaf8ef;
+                                      border-radius:8px;">
+                            <tr>
+                                <td>
+                                    <div style="font-size:13px;
+                                                color:#555;">
+                                        TOTAL DAILY INCOME
+                                    </div>
+                                    <div style="font-size:28px;
+                                                font-weight:bold;
+                                                color:#198754;
+                                                margin-top:8px;">
+                                        {{ total_income|floatformat:0 }} ETB
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                    <td style="background:#f8f9fa; padding:20px;
+                               text-align:center; color:#888;
+                               font-size:12px; line-height:1.6;">
+                        This is an automatically generated report.<br>
+                        Clinic Administration<br>
+                        Please do not reply to this email.
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

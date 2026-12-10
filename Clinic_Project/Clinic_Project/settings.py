@@ -140,22 +140,16 @@ STATICFILES_DIR = (
 
 
 
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-import os
+EMAIL_BACKEND = 'App.email_backend.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'dagimawi10tare@gmail.com'
+EMAIL_HOST_PASSWORD = 'yiqmaxzdedooisdc'
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-        'OPTIONS': {
-            'host': 'smtp.gmail.com',
-            'port': 587,
-            'use_tls': True,
-            'username': os.environ.get('dagimawi10tare@gmail.com'),
-            'password': os.environ.get('yiqm axzd edoo isdc'),
-        },
-    },
-}
-
-DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_HOST_USER')
+DAILY_REPORT_RECIPIENTS = ['dagiteach@gmail.com']
