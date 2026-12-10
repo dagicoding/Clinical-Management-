@@ -38,7 +38,7 @@
                 <nav class="reception-nav">
 
                     <a href="{% url 'doctorVisits' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'doctorVisits' or  request.resolver_match.url_name == 'treatPatient' or  request.resolver_match.url_name == 'clinicalNote' or  request.resolver_match.url_name == 'labRequest' or  request.resolver_match.url_name == 'labresults' or  request.resolver_match.url_name == 'prescription' or  request.resolver_match.url_name == 'medication'  or  request.resolver_match.url_name == 'certificate'    %}active  text-black 
+                       class="reception-link {% if request.resolver_match.url_name == 'doctorVisits' or  request.resolver_match.url_name == 'treatPatient' or  request.resolver_match.url_name == 'clinicalNote' or  request.resolver_match.url_name == 'labRequest' or  request.resolver_match.url_name == 'labresults' or  request.resolver_match.url_name == 'prescription' or  request.resolver_match.url_name == 'medication'  or  request.resolver_match.url_name == 'certificate' or  request.resolver_match.url_name == 'referral' %}active text-black 
                        {% endif %}">
                         <span>On Visit</span>
                         {% if doctorVisitCount > 0  %}
@@ -121,7 +121,6 @@ function checkSession() {
 
     const now = Date.now();
 
-    // Check browser inactivity
     if (now - lastActivity >= inactivityLimit) {
         window.location.href = "{% url 'logout' %}";
         return;
@@ -144,7 +143,6 @@ function checkSession() {
     });
 }
 
-// Track user activity
 [
     'mousemove',
     'mousedown',
@@ -158,10 +156,8 @@ function checkSession() {
     }, { passive: true });
 });
 
-// Check every minute
-setInterval(checkSession, 60 * 1000);
+setInterval(checkSession, 2 * 60 * 1000);
 
-// Check immediately when returning to the browser
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         checkSession();

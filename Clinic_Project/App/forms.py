@@ -135,6 +135,18 @@ class CertificateForm(forms.ModelForm):
             'days_of_rest' : forms.Textarea(attrs={'class' : 'form-control'}),
         }
 
+
+class ReferralForm(forms.ModelForm):
+    class Meta:
+        model = Referral
+        fields = ['Chief_complain','Physical_examination','dx','reason_for_rifer']
+        widgets = {
+            'Chief_complain': forms.Textarea(attrs={'class' : 'form-control'}),
+            'Physical_examination': forms.Textarea(attrs={'class' : 'form-control'}),
+            'dx': forms.Textarea(attrs={'class' : 'form-control'}),
+            'reason_for_rifer': forms.Textarea(attrs={'class' : 'form-control'}),
+        }
+
 class LabtestForm(forms.ModelForm):
     class Meta:
         model = LabTest

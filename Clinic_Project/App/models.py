@@ -85,7 +85,7 @@ class Visit(models.Model):
 
 class VitalSigns(models.Model):
     visit = models.OneToOneField(Visit, on_delete=models.CASCADE, related_name='vital_signs')
-    weight = models.DecimalField(max_digits=5 , decimal_places=2)
+    weight = models.DecimalField(max_digits=5 , decimal_places=0)
     temprature = models.DecimalField(max_digits=4, decimal_places=1)
     blood_pressure = models.CharField(max_length=20)
     pulse = models.PositiveIntegerField()
@@ -190,6 +190,19 @@ class Certificate(models.Model):
     doctors_recommendation = models.TextField()
     days_of_rest = models.TextField()
     created_date = models.DateTimeField(auto_now_add=True)
+
+
+class Referral(models.Model):
+    visit = models.OneToOneField(Visit, on_delete=models.CASCADE)
+    Chief_complain = models.TextField()
+    Physical_examination = models.TextField()
+    dx = models.TextField()
+    reason_for_rifer = models.TextField()
+    refrred_date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.visit.patient.name} Refer'
+
 
 from django.contrib.auth.models import User
 

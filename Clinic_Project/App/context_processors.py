@@ -1,26 +1,43 @@
-from .models import *
+from django.core.cache import cache
+
+from .models import Medication, LabRequest, Visit
+
+CACHE_SECONDS = 5
+
+COUNTERS = {
+    'Reception': ('medication_pays_count', 'lab_requests_count'),
+    'Nurse': ('nurseNewvisitcount', 'medicationCount'),
+    'Doctor': ('doctorVisitCount',),
+}
+
+_QUERIES = {
+    'medication_pays_count': lambda: Medication.objects.filter(status='not_paid').count(),
+    'lab_requests_count': lambda: LabRequest.objects.filter(status='not_paid').values('visit').distinct().count(),
+    'nurseNewvisitcount': lambda: Visit.objects.filter(status='nurse').count(),
+    'medicationCount': lambda: Medication.objects.filter(status='paid', is_administered=False).count(),
+    'doctorVisitCount': lambda: Visit.objects.filter(status='doctor').count(),
+}
+
+
+def _count(key):
+    cache_key = f'badge:{key}'
+    value = cache.get(cache_key)
+    if value is None:
+        value = _QUERIES[key]()
+        cache.set(cache_key, value, CACHE_SECONDS)
+    return value
 
 
 def reception_counts(request):
-    if not request.user.is_authenticated:
+    user = getattr(request, 'user', None)
+    if user is None or not user.is_authenticated:
         return {}
 
-    medication_pays = Medication.objects.filter(
-        status='not_paid'
-    ).count()
+    role_key = f'roles:{user.pk}'
+    roles = cache.get(role_key)
+    if roles is None:
+        roles = list(user.groups.filter(name__in=COUNTERS).values_list('name', flat=True))
+        cache.set(role_key, roles, 60)
 
-    lab_requests = LabRequest.objects.filter(status='not_paid').values('visit').distinct().count()
-    nurseNewvisitcount = Visit.objects.filter(status = 'nurse').count()
-    medicationCount = Medication.objects.filter(status = 'paid', is_administered = False).count()
-    doctorVisitCount = Visit.objects.filter(status = 'doctor').count()
-    
-
-
-
-    return {
-        'medication_pays_count': medication_pays,
-        'lab_requests_count': lab_requests,
-        'nurseNewvisitcount' : nurseNewvisitcount,
-        'medicationCount' : medicationCount,
-        'doctorVisitCount' : doctorVisitCount,
-    }
+    keys = {k for r in roles for k in COUNTERS[r]}
+    return {k: _count(k) for k in keys}

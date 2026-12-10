@@ -41,10 +41,7 @@
                        class="reception-link {% if request.resolver_match.url_name == 'labrequestview' or request.resolver_match.url_name == 'labrequestdetail'  %}active  text-black {% endif %}">
                         On Visit
                     </a>
-                    <a href="{% url 'patientHistory' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'patientHistory' or request.resolver_match.url_name == 'patientDetail' %}active  text-black {% endif %}">
-                       Patient History 
-                    </a>
+                  
 
                     <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
                 </nav>
@@ -114,7 +111,6 @@ function checkSession() {
 
     const now = Date.now();
 
-    // Check browser inactivity
     if (now - lastActivity >= inactivityLimit) {
         window.location.href = "{% url 'logout' %}";
         return;
@@ -137,7 +133,6 @@ function checkSession() {
     });
 }
 
-// Track user activity
 [
     'mousemove',
     'mousedown',
@@ -151,10 +146,8 @@ function checkSession() {
     }, { passive: true });
 });
 
-// Check every minute
-setInterval(checkSession, 60 * 1000);
+setInterval(checkSession, 2 * 60 * 1000);
 
-// Check immediately when returning to the browser
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         checkSession();

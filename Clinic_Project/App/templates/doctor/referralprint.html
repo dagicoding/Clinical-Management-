@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Referral</title>
+  <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
+  <style>
+    @page {
+      size: A6 portrait;
+      margin: 6mm;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #eef1f4;
+      font-family:'Times New Roman', Times, serif;
+      color: #111;
+    }
+
+    .a6-page {
+      width: 105mm;
+      height: 148mm;
+      padding: 4mm;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #d0d7de;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .double-rule {
+      border: 0;
+      border-top: 3px solid #000;
+      border-bottom: 1.5px solid #000;
+      height: 5.5px;
+      margin: 6px 0;
+      opacity: 1;
+      margin-bottom: 10px;
+    }
+
+    .clinic-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-left: 80px;
+    }
+
+    .clinic-meta {
+      font-size: 9.5px;
+      line-height: 1.25;
+      margin-left: 80px;
+    }
+    .img{
+      position: absolute;
+      margin-top: -45px;
+      margin-left: -10px;
+
+    }
+
+    .doc-title {
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .patient-table {
+      font-size: 10.5px;
+      border: 1px solid black;
+    }
+
+    .patient-table th,
+    .patient-table td {
+      padding: 2px 5px !important;
+      vertical-align: middle;
+      border-color: #222 !important;
+    }
+
+    .clinical-section {
+      margin-top: 2px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .section-heading {
+      font-size: 12px;
+      font-weight: 800;
+      
+    }
+
+    .section-text {
+      font-weight: bold;
+      font-size: 14px;
+      font-style: italic;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      border-bottom: 1px solid black;
+      white-space: pre-line;
+    }
+
+    .lower-section {
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .sign-line {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .date-value {
+      display: inline-block;
+      min-width: 75px;
+      border-bottom: 1px solid #000;
+      padding: 0 4px;
+      font-weight: 500;
+    }
+
+    .footer-note {
+      font-size: 10px;
+      font-style: italic;
+    }
+    table tr,td{
+      border: 3px solid black;
+    }
+    .oneline{
+        display: block;
+        gap: 10px;
+    }
+    .vitalSigns{
+        margin-top: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 2px;
+        display: flex;
+        gap: 10px;
+        font-size: 10px;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+      }
+
+      .a6-page {
+        width: 93mm;
+        height: 136mm;
+        padding: 0;
+        margin: 0;
+        border: none;
+      }
+
+      .clinical-section {
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="a6-page">
+    <header class="d-flex align-items-center gap-2" style="margin-bottom: 10px;">
+      <div class="flex-shrink-0">
+        <img src="{% static 'images/logo.png' %}" alt="Elroi Medium Clinic Logo" width="100px" height="100px" class="img">
+      </div>
+      <div class="flex-grow-1" >
+        <h1 class="clinic-title mb-0">Elroi Medium Clinic Hawassa</h1>
+        <p class="clinic-meta  mb-0">Addis Ketema Subcity, near Selam Grocery</p>
+        <p class="clinic-meta fw-semibold mb-0">Mob - 0946555575</p>
+      </div>
+    </header>
+
+    <hr class="double-rule">
+
+    <h2 class="doc-title text-center mb-2">Referral Form</h2>
+
+    <div class="table-responsive mb-1" style="font-size: 140px;">
+      <table class=" p-2 table table-bordered patient-table mb-1" border="3">
+        <tbody style="font-size: 14px;">
+          <tr>
+            <td colspan="2" class="w-50"><span class="fw-bold">Name:</span> <b> {{ visit.patient.name }}</b></td>
+            <td style="font-size: 14px;"><span class="fw-bold">CardNo:</span> <b>{{ visit.patient.card_number }}</b></td>
+          </tr>
+          <tr>
+            <td style="width: 25%;"><span class="fw-bold">Age:</span> <b> {{ visit.patient.age }}</b></td>
+            <td style="width: 25%;"><span class="fw-bold">Sex:</span> <b>{{ visit.patient.sex }}</b></td>
+            <td style="width: 50%;"><span class="fw-bold">City:</span> <b>{{ visit.patient.city }}</b></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="vitalSigns">
+        <table class=" p-2 table table-bordered patient-table mb-1" border="1">
+            {% for vitalSign in vitalSigns %}
+                <tr>
+                    <td><h6>B/P:<b>{{vitalSign.blood_pressure}}</b></h6> </td>
+                    <td><h6>P/R:<b>{{vitalSign.pulse}}</b></h6> </td>
+                    <td><h6>R/R:<b>{{vitalSign.respiratory}}</b></h6> </td>
+                    <td><h6>Temp:<b>{{vitalSign.temprature}}</b></h6> </td>
+                    <td><h6>K/g:<b>{{vitalSign.weight}}</b></h6> </td>
+                </tr>
+            {% endfor %}
+        </table>
+      </div>
+
+    </div>
+
+    <main class="clinical-section">
+      <div class="oneline">
+        <h2 class="section-heading">C/C:</h2>
+        <p class="section-text">{{ referral.Chief_complain }}</p>
+      </div>
+
+      <div class="oneline">
+        <h2 class="section-heading">P/Examination:</h2>
+        <p class="section-text">{{ referral.Physical_examination }}</p>
+      </div>
+
+      <div class="oneline">
+        <h2 class="section-heading">DX:</h2>
+        <p class="section-text">{{ referral.dx }}</p>
+      </div>
+
+      <div class="oneline">
+        <h2 class="section-heading">Reason for Refer:</h2>
+        <p class="section-text">{{ referral.reason_for_rifer }}</p>
+      </div>
+    </main>
+
+    
+    <footer class="lower-section">
+      <div class="sign-line">
+        <p class="mb-1"><span class="fw-semibold">Dr. Name and Signature:</span> ___________________</p>
+        <p class="mb-0">
+          <span class="fw-semibold">Date:</span>
+          <span class="date-value">{{ referral.refrred_date}}</span>
+        </p>
+      </div>
+
+      <hr class="double-rule">
+      <p class="footer-note  mb-0">Thank you for visiting us! Get well soon!</p>
+    </footer>
+  </div>
+
+  <script>
+    window.onload = function() {
+      setTimeout(function() {
+        window.prnt();
+      }, 150);
+    };
+  </script>
+</body>
+</html>

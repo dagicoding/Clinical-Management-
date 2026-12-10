@@ -14,94 +14,86 @@ from . models import *
 from . forms import *
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from django.db.models import Count
+from django.db.models import Count, Exists, OuterRef
+from django.db import transaction, IntegrityError
 
+
+
+ROLE_ROUTES = [
+    ('Admin', 'reports'),
+    ('Reception', 'patient_register'),
+    ('Nurse', 'nurseOnVisit'),
+    ('Doctor', 'doctorVisits'),
+    ('Lab', 'labrequestview'),
+]
+
+ROLE_TIMEOUT = timedelta(minutes=30)
+
+
+def first_role(user):
+    """Return (role, url_name) for the user's highest-priority role using ONE query."""
+    names = set(user.groups.values_list('name', flat=True))
+    for role, url_name in ROLE_ROUTES:
+        if role in names:
+            return role, url_name
+    return None, None
 
 
 def login_view(request):
 
     if request.user.is_authenticated:
-
-        if request.user.groups.filter(name='Admin').exists():
-            return redirect('reports')
-
-        elif request.user.groups.filter(name='Reception').exists():
-            return redirect('patient_register')
-
-        elif request.user.groups.filter(name='Nurse').exists():
-            return redirect('nurseOnVisit')
-
-        elif request.user.groups.filter(name='Doctor').exists():
-            return redirect('doctorVisits')
-
-        elif request.user.groups.filter(name='Lab').exists():
-            return redirect('labrequestview')
+        role, url_name = first_role(request.user)
+        if url_name:
+            return redirect(url_name)
 
     if request.method == 'POST':
 
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
 
-        user = authenticate(
-            request,
-            username=username,
-            password=password
-        )
+        user = authenticate(request, username=username, password=password)
 
-        if user is not None:
+        if user is None:
+            return render(request, 'login/login.html',
+                          {'error': 'Invalid username or password'})
 
-            roles = [
-                ('Admin', 'reports'),
-                ('Reception', 'patient_register'),
-                ('Nurse', 'nurseOnVisit'),
-                ('Doctor', 'doctorVisits'),
-                ('Lab', 'labrequestview'),
-            ]
+        role, redirect_url = first_role(user)
 
-            for role, redirect_url in roles:
+        if role is None:
+            return render(request, 'login/login.html',
+                          {'error': 'Your account has no role assigned.'})
 
-                if user.groups.filter(name=role).exists():
+        with transaction.atomic():
+            existing = RoleSession.objects.filter(role=role).first()
 
-                    role_session = RoleSession.objects.filter(
-                        role=role
-                    ).first()
-
-                    if role_session:
-
-                        timeout = timezone.now() - timedelta(minutes=30)
-
-                        
-                        if role_session.last_active < timeout:
-                            role_session.delete()
-
-                        else:
-                            return render(
-                                request,
-                                'login/login.html',
-                                {
-                                    'error': f'The {role} section is currently being used.'
-                                }
-                            )
-
-                    login(request, user)
-
-                    request.session.save()
-
-                    RoleSession.objects.create(
-                        role=role,
-                        user=user,
-                        session_key=request.session.session_key
+            if existing:
+                if existing.last_active < timezone.now() - ROLE_TIMEOUT:
+                    existing.delete()
+                else:
+                    return render(
+                        request,
+                        'login/login.html',
+                        {'error': f'The {role} section is currently being used.'}
                     )
 
-                    return redirect(redirect_url)
+            login(request, user)   
 
-        return render(
-            request,
-            'login/login.html',
-            {
-                'error': 'Invalid username or password'
-            }
-        )
+            try:
+                RoleSession.objects.create(
+                    role=role,
+                    user=user,
+                    session_key=request.session.session_key
+                )
+            except IntegrityError:
+                transaction.set_rollback(True)
+                logout(request)
+                return render(
+                    request,
+                    'login/login.html',
+                    {'error': f'The {role} section is currently being used.'}
+                )
+
+        return redirect(redirect_url)
 
     return render(request, 'login/login.html')
 
@@ -112,8 +104,6 @@ def logout_view(request):
     logout(request)
 
     return redirect('login')
-
-
 
 
 @require_POST
@@ -823,9 +813,45 @@ def certificatePrint(request, visit_id):
 
     context = {'visit' : visit, 'certificate' : certificate}
     return render(request, 'doctor/certificateprint.html', context)
+
+
+@role_required('Doctor')
+def referralView(request, visit_id):
+    visit = Visit.objects.get(id=visit_id,status='doctor') 
+
+    if request.method == "POST":   
+            if hasattr(visit, 'referral'):
+                form = ReferralForm(request.POST,instance=visit.referral)
+            else:
+                form = ReferralForm(request.POST)
+        
+            if form.is_valid():
+                referral = form.save(commit=False)
+                referral.visit = visit
+                referral.save()
+    
+                messages.success(request, 'Referral Saved.')
+                return redirect('referral',visit_id=visit.id)
+    else:
+        
+            if hasattr(visit, 'referral'):
+                form = ReferralForm(instance=visit.referral)
+            else:
+                form = ReferralForm()
+        
+    context = {'form': form,'visit': visit}
+    return render(request,'doctor/referral.html',context)
     
 
-        
+
+@role_required('Doctor')
+def referralPrint(request, visit_id):
+    visit = Visit.objects.get(id = visit_id)
+    vitalSigns = VitalSigns.objects.filter(visit = visit)
+    referral = Referral.objects.get(visit = visit)
+
+    context = {'visit' : visit, 'referral' : referral , 'vitalSigns' : vitalSigns}
+    return render(request, 'doctor/referralprint.html', context) 
 
 
 #Admin views 

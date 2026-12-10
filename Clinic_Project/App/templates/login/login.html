@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <link rel="icon" type="image/x-icon" href="{% static 'images/icon.png' %}">
-    <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
     <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
     <style>
         .ecg-background {
             position: absolute;
@@ -36,7 +36,7 @@
             stroke-dasharray: 1000;
             stroke-dashoffset: 1000;
             animation: heartbeat-draw 3.5s linear infinite;
-            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+            will-change: stroke-dashoffset;
         }
         @keyframes heartbeat-draw {
             0% {
@@ -53,6 +53,9 @@
                 stroke-dashoffset: 0;
                 opacity: 0;
             }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ecg-line { animation: none; stroke-dashoffset: 0; }
         }
         @media (max-width: 767.98px) {
             .ecg-line {
@@ -92,7 +95,7 @@
 
                 <div class="text-center position-relative" style="z-index: 1;">
                     <div class="bg-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4 shadow-sm" style="width: 150px; height: 150px;">
-                        <img src="{% static 'images/logo.png' %}"
+                        <img src="{% static 'images/logo.png' %}" width="150" height="150" fetchpriority="high" decoding="async"
                              alt="Clinic Logo"
                              style="width: 150px; height: 150px; object-fit: contain; margin-left: -10px;">
                     </div>
@@ -101,7 +104,6 @@
                     <h5 class="fw-normal">Clinical Management System</h5>
                 </div>
             </div>
-
 
             <div class="col-md-6 d-flex align-items-center justify-content-center">
                 <div class="w-75">
@@ -134,7 +136,6 @@
         </div>
     </div>
     
-<script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
 <script>
     document.getElementById('loginForm').addEventListener('submit', function () {
 

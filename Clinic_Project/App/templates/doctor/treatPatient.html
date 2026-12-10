@@ -150,6 +150,10 @@
                class="treatment-tab {% if request.resolver_match.url_name == 'certificate' %}active  text-black {% endif %}">
                 Certificate
             </a>
+            <a href="{% url 'referral' visit.id %}"
+               class="treatment-tab {% if request.resolver_match.url_name == 'referral' %}active  text-black {% endif %}">
+                Refferral
+            </a>
 
         </div>
 

@@ -137,7 +137,6 @@ function checkSession() {
 
     const now = Date.now();
 
-    // Check browser inactivity
     if (now - lastActivity >= inactivityLimit) {
         window.location.href = "{% url 'logout' %}";
         return;
@@ -160,7 +159,6 @@ function checkSession() {
     });
 }
 
-// Track user activity
 [
     'mousemove',
     'mousedown',
@@ -174,10 +172,8 @@ function checkSession() {
     }, { passive: true });
 });
 
-// Check every minute
-setInterval(checkSession, 60 * 1000);
+setInterval(checkSession, 2 * 60 * 1000);
 
-// Check immediately when returning to the browser
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         checkSession();
