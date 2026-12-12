@@ -94,6 +94,7 @@
                     <thead class="table-light">
 
                         <tr>
+                            <th>No</th>
 
                             <th class="px-4">
                                 Patient
@@ -116,6 +117,9 @@
                         {% for payment in payments %}
 
                             <tr>
+                                <td>
+                                    {{forloop.counter}}
+                                </td>
                                 
                                 <td class="px-4 fw-semibold">
                                     {% if payment.patient_name  %}
