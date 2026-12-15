@@ -31,6 +31,12 @@ urlpatterns = [
     path('order/', views.patientvisitOrder, name = 'order'),
     path('lab/', views.labrequestview, name = 'labrequestview'),
     path('lab_requests/<int:visit_id>/',views.labrequestdetail,name='labrequestdetail'),
+    path('OtherLab/', views.otherLab, name = 'otherLab'),
+    path('OtherLabCheck/<int:other_id>/', views.otherLabCheck, name = 'otherLabCheck'),
+
+    path('OtherNurse/', views.otherNurse, name = 'otherNurse'),
+    path('OtherNurseCheck/<int:other_id>/', views.otherNurseCheck, name = 'otherNurseCheck'),
+
     path('labresult/<int:visit_id>/', views.labResult, name = 'labresults'),
     path('prescription/<int:visit_id>/',views.prescription,name='prescription'),
     path('prescriptionlines/', views.prescriptionlines, name = 'prescriptionlines'),

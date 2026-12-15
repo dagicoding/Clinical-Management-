@@ -1,13 +1,14 @@
 from django.core.cache import cache
 
-from .models import Medication, LabRequest, Visit
+from .models import *
 
 CACHE_SECONDS = 5
 
 COUNTERS = {
     'Reception': ('medication_pays_count', 'lab_requests_count'),
-    'Nurse': ('nurseNewvisitcount', 'medicationCount'),
+    'Nurse': ('nurseNewvisitcount', 'medicationCount','otherNurseCount'),
     'Doctor': ('doctorVisitCount',),
+    'Lab' : ('otherLabCount',),
 }
 
 _QUERIES = {
@@ -16,6 +17,8 @@ _QUERIES = {
     'nurseNewvisitcount': lambda: Visit.objects.filter(status='nurse').count(),
     'medicationCount': lambda: Medication.objects.filter(status='paid', is_administered=False).count(),
     'doctorVisitCount': lambda: Visit.objects.filter(status='doctor').count(),
+    'otherLabCount' : lambda: OtherPayment.objects.filter(type = 'laboratory', status = 'waiting').count(),
+    'otherNurseCount' : lambda: OtherPayment.objects.filter(type = 'medication', status = 'waiting').count()
 }
 
 

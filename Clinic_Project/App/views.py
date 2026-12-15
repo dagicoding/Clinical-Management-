@@ -3,7 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.decorators import login_required 
 from .decorators import role_required
-from datetime import timedelta
+from datetime import timedelta , time
 from itertools import groupby
 from django.utils import timezone
 from django.db.models import Sum
@@ -616,6 +616,40 @@ def labrequestdetail(request, visit_id):
     return render(request,'lab/requestdetail.html',context)
 
 
+
+
+@role_required('Lab')
+def otherLab(request):
+    others = OtherPayment.objects.filter(type = 'laboratory', status = 'waiting').order_by('-payment_date')
+    context = {'others' : others}
+    return render(request, 'lab/otherLab.html', context)
+
+@role_required('Lab')
+def otherLabCheck(request, other_id):
+    other = OtherPayment.objects.get(id = other_id)
+    if request.method == "POST":
+        other.status = 'done'
+        other.save()
+        messages.success(request, f'{other.name} request has finished successfully')
+        return redirect('otherLab')
+
+
+@role_required('Nurse')
+def otherNurse(request):
+    others = OtherPayment.objects.filter(type = 'medication', status = 'waiting').order_by('-payment_date')
+    context = {'others' : others}
+    return render(request, 'nurse/otherNurse.html', context)
+
+@role_required('Nurse')
+def otherNurseCheck(request, other_id):
+    other = OtherPayment.objects.get(id = other_id)
+    if request.method == "POST":
+        other.status = 'done'
+        other.save()
+        messages.success(request, f'{other.name} request has finished successfully')
+        return redirect('otherNurse')
+    
+
 @role_required('Doctor')
 def labResult(request, visit_id):
     visit = Visit.objects.get(id = visit_id, status = 'doctor')
@@ -964,27 +998,53 @@ from django.db.models import Sum
 from decimal import Decimal
 from datetime import datetime
 
-
 @role_required('Admin')
 def payments(request):
-    selected_date = request.GET.get('date')
-    payments = Payment.objects.filter(status='paid').select_related('patient').order_by('-payment_date')
-    if selected_date:
-        try:
-            selected_date = datetime.strptime(selected_date,'%Y-%m-%d').date()
-            payments = payments.filter(payment_date__date=selected_date)
-            
-        except ValueError:
-            selected_date = None
+    selected_date = request.GET.get('date', '')
+    selected_time = request.GET.get('time', '')
 
-    total = payments.aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+    if not selected_date:
+        selected_date = timezone.localdate()
+    else:
+        try:
+            selected_date = datetime.strptime(
+                selected_date, '%Y-%m-%d'
+            ).date()
+        except ValueError:
+            selected_date = timezone.localdate()
+
+    payments = (Payment.objects.filter(status='paid',payment_date__date=selected_date).select_related('patient').order_by('-payment_date'))
+    if selected_time == '12:30':
+        payments = payments.filter(
+            payment_date__time__lte=time(12, 30)
+        )
+
+    elif selected_time == '18:00':
+        payments = payments.filter(
+            payment_date__time__gt=time(12, 30),
+            payment_date__time__lte=time(18, 0)
+        )
+
+    elif selected_time == '21:00':
+        payments = payments.filter(
+            payment_date__time__gt=time(18, 0),
+            payment_date__time__lte=time(21, 0)
+        )
+
+    total = payments.aggregate(
+        total=Sum('amount')
+    )['total'] or Decimal('0.00')
 
     context = {
         'payments': payments,
         'total': total,
         'selected_date': selected_date,
+        'selected_time': selected_time,
     }
-    return render(request,'admin/payments.html',context)
+
+    return render(request, 'admin/payments.html', context)
+
+
 
 def get_user_role(user):
     roles = ['Admin', 'Reception', 'Nurse', 'Doctor', 'Lab']

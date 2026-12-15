@@ -52,6 +52,14 @@
                             <span class="badge bg-danger">{{ medicationCount }}</span>
                         {% endif %}
                     </a>
+                    <a href="{% url 'otherNurse' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'otherNurse' %}active  text-black {% endif %}">
+                        <span>Other</span>
+                        {% if otherNurseCount > 0  %}
+                            <span class="badge bg-danger">{{ otherNurseCount }}</span>
+                        {% endif %}
+                
+                    </a>
                     <a href="{% url 'patientHistory' %}"
                        class="reception-link {% if request.resolver_match.url_name == 'patientHistory' or request.resolver_match.url_name == 'patientDetail' %}active  text-black {% endif %}">
                        Patient History 

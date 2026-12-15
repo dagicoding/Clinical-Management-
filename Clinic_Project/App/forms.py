@@ -39,16 +39,16 @@ class ServiceFeeForm(forms.ModelForm):
 class OtherPaymentForm(forms.ModelForm):
     class Meta:
         model =  OtherPayment
-        fields = ['name','reason', 'amount']
+        fields = ['name','type','reason','amount']
         labels = {'name' : 'Patient Name'}
         widgets = {
             'name' : forms.TextInput(attrs={'class' : 'form-control'}),
             'reason' : forms.TextInput(attrs={'class' : 'form-control'}),
             'amount' : forms.NumberInput(attrs={'class' : 'form-control'}),
+            'type' : forms.Select(attrs={'class' : 'form-control'}),
         }
 
     
-
 
 class VitalSignForm(forms.ModelForm):
     class Meta:

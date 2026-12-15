@@ -48,13 +48,19 @@ class Payment(models.Model):
 
 
     def __str__(self):
-        return f'{self.patient.name} {self.payment_type} {self.amount}'
-
+        return f'{self.patient_name} {self.payment_type} {self.amount}'
+ 
 class OtherPayment(models.Model):
     name = models.CharField(max_length=100)
     reason = models.CharField(max_length=100)
+    type = models.CharField(choices=[('laboratory','Laboratory'),('medication','Medication')], default='')
+    status = models.CharField(choices=[('done','Done'),('waiting','Waiting')] , default='waiting')
     amount = models.DecimalField(max_digits=10, decimal_places=0)
     payment_date = models.DateTimeField(auto_now_add = True)
+
+
+    def __str__(self):
+        return f'{self.name} other {self.type}'
 
 class ServiceFee(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=0)

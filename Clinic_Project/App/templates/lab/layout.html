@@ -41,6 +41,14 @@
                        class="reception-link {% if request.resolver_match.url_name == 'labrequestview' or request.resolver_match.url_name == 'labrequestdetail'  %}active  text-black {% endif %}">
                         On Visit
                     </a>
+                    <a href="{% url 'otherLab' %}"
+                       class="reception-link {% if request.resolver_match.url_name == 'otherLab' %}active  text-black {% endif %}">
+                        <span>Other</span>
+                        {% if otherLabCount > 0  %}
+                            <span class="badge bg-danger">{{ otherLabCount }}</span>
+                        {% endif %}
+                
+                    </a>
                   
 
                     <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
