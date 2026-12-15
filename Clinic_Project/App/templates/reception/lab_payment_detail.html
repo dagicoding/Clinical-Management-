@@ -74,14 +74,18 @@
 
             <div class="d-flex justify-content-between align-items-center mt-4">
 
-                <form method="POST" action="{% url 'delete_lab_payment' visit.id %}">
+                <form method="POST" action="{% url 'delete_lab_payment' visit.id %}" id='patientRegisterForm'>
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-danger">Delete Request</button>
+                    <button type="submit" id="registerButton"class="btn btn-outline-danger">
+                    <span id="registerText">Delete</span>
+                    <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
                 </form>
 
-                <form method="POST" action="{% url 'confirm_lab_payment' visit.id %}">
+                <form method="POST" action="{% url 'confirm_lab_payment' visit.id %}" id='patientRegisterForm2'>
                     {% csrf_token %}
-                    <button type="submit" class="btn px-4 text-white" style="background-color:#60BD13;">Confirm Payment</button>
+                    <button type="submit" id="registerButton2" class="btn text-white" style="background-color: #60BD13;">
+                    <span id="registerText2">Confirm</span>
+                    <span id="registerSpinner2" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
 
                 </form>
 

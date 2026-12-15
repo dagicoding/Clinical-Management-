@@ -106,6 +106,20 @@
 
     });
 
+    document.getElementById('patientRegisterForm2').addEventListener('submit', function () {
+
+        const button = document.getElementById('registerButton2');
+        const text = document.getElementById('registerText2');
+        const spinner = document.getElementById('registerSpinner2');
+
+        button.disabled = true;
+
+        text.textContent = 'Loading...';
+
+        spinner.classList.remove('d-none');
+
+    });
+
 
 
 

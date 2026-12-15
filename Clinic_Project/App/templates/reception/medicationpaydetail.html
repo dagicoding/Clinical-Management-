@@ -2,6 +2,19 @@
 {% block title %} Medication Payments {% endblock title %}
 {% block content %}
 
+    {% if messages %}
+    <div class="toast-container position-fixed top-0 start-50 p-3" style="z-index: 1080;">
+        {% for message in messages %}
+            <div class="toast align-items-center text-white border-0" style="background-color: #60BD13;" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">{{ message }}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <div class="container-fluid px-0 p-4 ">
 
     <div class="mb-4">
@@ -48,15 +61,19 @@
                                 <td class="fw-semibold">{{medication.price}} Birr</td>
                                 <td>
                                     <div class="action" style="display: flex; gap: 5px;">
-                                        <form action="{% url 'medicationConfirm' medication.visit_id %}" method = "POST">
+                                        <form action="{% url 'medicationConfirm' medication.id %}" method = "POST" id='patientRegisterForm'>
                                             {% csrf_token %}
-                                            <button type="submit" class="btn px-4 text-white" style="background-color:#60BD13;">Confirm</button>
+                                            <button type="submit" id="registerButton" class="btn text-white" style="background-color: #60BD13;">
+                                            <span id="registerText">Confirm</span>
+                                            <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
                                         </form>
 
-                                        <form action="{% url 'medicationDelete' medication.visit_id %}" method = "POST">
+                                        <form action="{% url 'medicationDelete' medication.id %}" method="POST" id='patientRegisterForm2'>
                                             {% csrf_token %}
-                                            <button type="submit" class="btn btn-danger px-4 text-white">Delete</button>
-                                    </form>
+                                            <button type="submit" id="registerButton2"class="btn btn-outline-danger">
+                                            <span id="registerText2">Delete</span>
+                                            <span id="registerSpinner2" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+                                        </form>
                                     </div>
 
 
@@ -64,13 +81,21 @@
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="2"
+                                <td colspan="3"
                                     class="text-center text-muted py-4">
                                     No Medication  found.
                                 </td>
                             </tr>
                         {% endfor %}
                     </tbody>
+                    {% if medications %}
+                    <tfoot>
+                        <tr>
+                            <th>Total</th>
+                            <th colspan="2">{{ total }} Birr</th>
+                        </tr>
+                    </tfoot>
+                    {% endif %}
                 </table>
 
             </div>
@@ -84,44 +109,4 @@
 </div>
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 {% endblock content %}
-
-    
-
-
-
-
-
-<h2>Medication payment for {{visit.patient.name}}</h2>
-    {% for medication in medications  %}
-        <p>{{medication.medication_name}}</p>
-        <h4>Total: {{medication.price}}</h4>
-        <form action="{% url 'medicationConfirm' medication.visit_id %}" method = "POST">
-            {% csrf_token %}
-            <button type = "submit">Confirm</button>
-        </form>
-        <a href="#">delete</a>
-    {% endfor %}
-
-
-
-
-
-
-
-

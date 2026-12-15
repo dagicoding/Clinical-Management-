@@ -9,18 +9,65 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
 
-        <form action="{% url 'medication' visit.id %}" method="POST" id="resultForm">
+        <form action="{% url 'medication' visit.id %}" method="POST" id="formid">
             {% csrf_token %}
             {{ form.as_p }}
             <div class="text-end">
-                <button type="submit" id="registerButton" class="btn text-white" style="background-color: #60BD13;">
-                <span id="registerText">Send </span>
-                <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+                <button type="submit" id="btnid" class="btn text-white" style="background-color: #60BD13;">Send </button>
             </div>
             </div>
         </form>
+        <div id='formMessage'></div>
 
     </div>
 </div>
+
+
+<script>
+document.getElementById('formid').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const button = document.getElementById('btnid');
+    const message = document.getElementById('formMessage');
+
+    button.disabled = true;
+    button.innerText = 'Saving...';
+    message.textContent = '';
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw data;
+        }
+
+        message.className = 'alert alert-success';
+        message.textContent = data.message;
+
+    } catch (error) {
+        message.className = 'alert alert-danger';
+
+        if (error.errors) {
+            message.textContent = Object.entries(error.errors)
+                .map(([field, errors]) =>
+                    field + ': ' + errors.map(item => item.message).join(', ')
+                )
+                .join(' | ');
+        } else {
+            message.textContent = error.message || 'Something went wrong.';
+        }
+
+    } finally {
+        button.disabled = false;
+        button.innerText = 'Send';
+    }
+});
+</script>
 
 {% endblock treatment_content %}

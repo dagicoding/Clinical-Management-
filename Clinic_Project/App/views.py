@@ -221,52 +221,69 @@ def confirm_lab_payment(request, visit_id):
 
     return render(request,'reception/confirm_lab_payment.html',context)
 
-
 @role_required('Reception')
 def medicationpayment(request):
-    medications = Medication.objects.filter(status = 'not_paid')
-    medcount = Medication.objects.filter(status = 'not_paid').count()
-    context = {'medications' : medications, 'medcount' : medcount}
-    return render(request, 'reception/medicationpayment.html',context) 
+    visits = (
+        Visit.objects
+        .filter(medication__status='not_paid')
+        .annotate(
+            med_count=Count('medication', filter=Q(medication__status='not_paid')),
+            med_total=Sum('medication__price', filter=Q(medication__status='not_paid')),
+        )
+        .select_related('patient')
+        .order_by('visit_date')
+    )
+    context = {'visits': visits, 'medcount': len(visits)}
+    return render(request, 'reception/medicationpayment.html', context)
+
 
 @role_required('Reception')
 def medicationPaydetail(request, visit_id):
-    visit = Visit.objects.get(id = visit_id)
-    medications = Medication.objects.filter(visit = visit ,status = 'not_paid')
+    visit = get_object_or_404(Visit, id=visit_id)
+    medications = Medication.objects.filter(visit=visit, status='not_paid').order_by('requested_at')
+    total = medications.aggregate(total=Sum('price'))['total'] or Decimal('0')
 
-    context = {'visit' : visit, 'medications' : medications}
+    context = {'visit': visit, 'medications': medications, 'total': total}
     return render(request, 'reception/medicationpaydetail.html', context)
 
 
+def _after_medication_action(visit_id):
+    if Medication.objects.filter(visit_id=visit_id, status='not_paid').exists():
+        return redirect('medicationpaydetail', visit_id=visit_id)
+    return redirect('medicationPayList')
+
+
 @role_required('Reception')
-def medicationconfirm(request, visit_id):
-    visit = Visit.objects.get(id=visit_id)
-    medication = Medication.objects.get(visit = visit ,status = 'not_paid')
+@require_POST
+def medicationconfirm(request, medication_id):
+    with transaction.atomic():
+        medication = get_object_or_404(
+            Medication.objects.select_related('visit__patient'),
+            id=medication_id, status='not_paid')
 
-
-    if request.method == "POST":
         Payment.objects.create(
-                    patient=visit.patient,
-                    payment_type='medication',
-                    amount=medication.price,
-                    status='paid')
-        
+            patient=medication.visit.patient,
+            payment_type='medication',
+            amount=medication.price,
+            status='paid')
+
         medication.status = 'paid'
-        medication.save()
-        messages.success(request, f'{medication.price}.birr Confirmed')
-        return redirect('medicationPayList')
-    
+        medication.save(update_fields=['status'])
+
+    messages.success(request, f'{medication.medication_name}: {medication.price} birr confirmed.')
+    return _after_medication_action(medication.visit_id)
+
+
 @role_required('Reception')
-def medicationDelete(request, visit_id):
-    visit = Visit.objects.get(id=visit_id)
-    medication = Medication.objects.filter(visit = visit ,status = 'not_paid')
+@require_POST
+def medicationDelete(request, medication_id):
+    medication = get_object_or_404(Medication, id=medication_id, status='not_paid')
+    visit_id = medication.visit_id
+    name = medication.medication_name
+    medication.delete()
 
-    if request.method == "POST":
-        medication.delete()
-        messages.success(request, 'Medication Deleted.')
-        return redirect('medicationPayList')
-
-    
+    messages.success(request, f'{name} deleted.')
+    return _after_medication_action(visit_id)
 
 @role_required('Reception')
 def otherPayments(request):
@@ -314,13 +331,13 @@ def nurseOnVisit(request):
         visit=OuterRef('pk'),
         status='paid',
         is_administered=False
-    ).order_by('-requested_at')
+    ).order_by('requested_at')
     visits = Visit.objects.filter(status__in= ['doctor','completed']
     ).annotate(
         has_pending_medication=Exists(pending_medications)
     ).filter(
         has_pending_medication=True
-    ).prefetch_related('medication_set')
+    ).prefetch_related('medication_set').order_by('-visit_date')
 
     context = {'visits': visits, 'medications' : medications }
     return render(request, 'nurse/onvisit.html', context)
@@ -512,10 +529,11 @@ def labRequest(request, visit_id):
 
 
 @role_required('Doctor')
+@require_POST
 def add_lab_test(request, visit_id, test_id):
+    get_object_or_404(Visit, id=visit_id, status='doctor')
+    get_object_or_404(LabTest, id=test_id)
 
-    visit = Visit.objects.get(id=visit_id,status='doctor')
-    LabTest.objects.get(id=test_id)
     lab_cart = request.session.get('lab_cart', {})
     visit_cart = lab_cart.get(str(visit_id), [])
     if test_id not in visit_cart:
@@ -523,46 +541,70 @@ def add_lab_test(request, visit_id, test_id):
 
     lab_cart[str(visit_id)] = visit_cart
     request.session['lab_cart'] = lab_cart
-    return redirect('labRequest',visit_id=visit_id)
+    return JsonResponse(_lab_cart_payload(request, visit_id))
+
+
 
 @role_required('Doctor')
+@require_POST
 def delete_lab_test(request, visit_id, test_id):
-    visit = Visit.objects.get(id=visit_id,status='doctor')
+    get_object_or_404(Visit, id=visit_id, status='doctor')
+
     lab_cart = request.session.get('lab_cart', {})
     visit_cart = lab_cart.get(str(visit_id), [])
-
     if test_id in visit_cart:
         visit_cart.remove(test_id)
 
     lab_cart[str(visit_id)] = visit_cart
-
     request.session['lab_cart'] = lab_cart
-
-    return redirect('labRequest',visit_id=visit_id)
+    return JsonResponse(_lab_cart_payload(request, visit_id))
 
 
 @role_required('Doctor')
+@require_POST
 def send_lab_request(request, visit_id):
-    visit = Visit.objects.get(id=visit_id,status='doctor')
+    visit = get_object_or_404(Visit, id=visit_id, status='doctor')
     lab_cart = request.session.get('lab_cart', {})
     cart = lab_cart.get(str(visit_id), [])
 
-    if cart:
-        request_group = timezone.now()
+    if not cart:
+        messages.warning(request, 'No lab tests selected.')
+        return redirect('labRequest', visit_id=visit.id)
 
-        for test_id in cart:
-            lab_test = LabTest.objects.get(id=test_id)
-            lab_request = LabRequest.objects.create(visit=visit,lab_test=lab_test, request_group=request_group,status='not_paid')
-            LabResult.objects.create(lab_request = lab_request, status = 'not_arrived')
-        
+    request_group = timezone.now()
+    with transaction.atomic():
+        for lab_test in LabTest.objects.filter(id__in=cart):
+            lab_request = LabRequest.objects.create(
+                visit=visit, lab_test=lab_test,
+                request_group=request_group, status='not_paid')
+            LabResult.objects.create(lab_request=lab_request, status='not_arrived')
 
     lab_cart.pop(str(visit_id), None)
-
     request.session['lab_cart'] = lab_cart
     messages.success(request, 'Lab request has sent successfully.')
-    
-
     return redirect('labRequest', visit_id=visit.id)
+
+
+
+def _lab_cart_payload(request, visit_id):
+    cart = request.session.get('lab_cart', {}).get(str(visit_id), [])
+    tests = list(LabTest.objects.filter(id__in=cart))
+    order = {tid: i for i, tid in enumerate(cart)}
+    tests.sort(key=lambda t: order.get(t.id, 0))
+    return {
+        'success': True,
+        'count': len(tests),
+        'total': str(sum(t.price for t in tests)),
+        'tests': [
+            {
+                'id': t.id,
+                'name': t.name,
+                'remove_url': reverse('delete_lab_test', args=[visit_id, t.id]),
+            }
+            for t in tests
+        ],
+    }
+
 
 
 @role_required('Lab')
@@ -664,16 +706,37 @@ def labResult(request, visit_id):
 
 
 @role_required('Doctor')
+@require_POST
 def prescriptionlines(request):
-    if request.method == "POST":
-        form = PrescriptionLineForm(request.POST)
+    """Create a new prescription template line (AJAX) and put it in the visit's cart."""
+    form = PrescriptionLineForm(request.POST)
+    if not form.is_valid():
+        return JsonResponse({
+            'success': False,
+            'message': 'Please enter a valid prescription.'
+        }, status=400)
 
-        if form.is_valid():
-            form.save()
+    line = form.save()
 
-    
-    messages.success(request, 'Prescription line added')
-    return redirect('prescription', visit_id=request.POST.get('visit_id'))
+    visit_id = request.POST.get('visit_id', '')
+    payload = {
+        'success': True,
+        'message': 'Prescription line added.',
+        'id': line.id,
+        'name': line.name,
+    }
+
+    if visit_id.isdigit():
+        get_object_or_404(Visit, id=int(visit_id), status='doctor')
+        cart = request.session.get('prescription_cart', {})
+        visit_cart = cart.get(visit_id, [])
+        if line.id not in visit_cart:
+            visit_cart.append(line.id)
+        cart[visit_id] = visit_cart
+        request.session['prescription_cart'] = cart
+        payload['remove_url'] = reverse('delete_prescription', args=[int(visit_id), line.id])
+
+    return JsonResponse(payload)
 
 
 
@@ -713,71 +776,113 @@ def prescription(request, visit_id):
 @role_required('Doctor')
 def add_prescription(request, visit_id):
 
-    visit = get_object_or_404(Visit,id=visit_id,status='doctor')
+    if request.method != "POST":
+        return JsonResponse({'message': 'Invalid request.'}, status=405)
+
+    visit = get_object_or_404(Visit, id=visit_id, status='doctor')
+
     prescription_id = request.POST.get('prescription_id')
 
-    if prescription_id:
+    if not prescription_id or not prescription_id.isdigit():
+        return JsonResponse({
+            'message': 'Please select a prescription.'
+        }, status=400)
 
-        PrescriptionTemplate.objects.get(id=prescription_id)
-        prescription_cart = request.session.get('prescription_cart',{})
+    prescription = get_object_or_404(
+        PrescriptionTemplate,
+        id=prescription_id
+    )
 
-        visit_cart = prescription_cart.get(str(visit_id),[])
-        prescription_id = int(prescription_id)
+    cart = request.session.get('prescription_cart', {})
+    visit_cart = cart.get(str(visit_id), [])
 
-        if prescription_id not in visit_cart:
-            visit_cart.append(prescription_id)
+    if prescription.id not in visit_cart:
+        visit_cart.append(prescription.id)
 
-        prescription_cart[str(visit_id)] = visit_cart
-        request.session['prescription_cart'] = prescription_cart
+    cart[str(visit_id)] = visit_cart
+    request.session['prescription_cart'] = cart
 
-    return redirect('prescription',visit_id=visit.id)
+    return JsonResponse({
+        'success': True,
+        'message': 'Prescription added.',
+        'id': prescription.id,
+        'name': prescription.name,
+        'remove_url': reverse(
+            'delete_prescription',
+            args=[visit_id, prescription.id]
+        )
+    })
 
 
 
 @role_required('Doctor')
 def delete_prescription(request, visit_id, prescription_id):
 
-    visit = get_object_or_404(Visit,id=visit_id,status='doctor')
+    if request.method != "POST":
+        return JsonResponse({'message': 'Invalid request.'}, status=405)
 
-    prescription_cart = request.session.get('prescription_cart',{})
-    visit_cart = prescription_cart.get(str(visit_id),[])
+    get_object_or_404(Visit, id=visit_id, status='doctor')
 
-    if prescription_id in visit_cart:
-        visit_cart.remove(prescription_id)
+    cart = request.session.get('prescription_cart', {})
+    visit_cart = cart.get(str(visit_id), [])
 
-    prescription_cart[str(visit_id)] = visit_cart
-    request.session['prescription_cart'] = prescription_cart
-    return redirect('prescription',visit_id=visit.id)
+    if prescription_id not in visit_cart:
+        return JsonResponse({
+            'message': 'Prescription not found in cart.'
+        }, status=404)
 
+    visit_cart.remove(prescription_id)
+
+    cart[str(visit_id)] = visit_cart
+    request.session['prescription_cart'] = cart
+
+    return JsonResponse({
+        'success': True,
+        'message': 'Prescription removed.'
+    })
 
 from django.utils import timezone
-
+from django.db import transaction
+from django.urls import reverse
 
 @role_required('Doctor')
 def save_prescription(request, visit_id):
-    visit = get_object_or_404(Visit,id=visit_id,status='doctor')
 
-    prescription_cart = request.session.get('prescription_cart',{})
+    if request.method != "POST":
+        return JsonResponse({'message': 'Invalid request.'}, status=405)
 
-    cart = prescription_cart.get(str(visit_id),[])
+    visit = get_object_or_404(Visit, id=visit_id, status='doctor')
 
-    if cart:
-        prescription_group = timezone.now()
-        for prescription_id in cart:
+    cart = request.session.get('prescription_cart', {})
+    visit_cart = cart.get(str(visit_id), [])
 
-            prescription_template = get_object_or_404(PrescriptionTemplate,id=prescription_id)
+    if not visit_cart:
+        return JsonResponse({
+            'message': 'No prescriptions selected.'
+        }, status=400)
+
+    prescription_group = timezone.now()
+
+    with transaction.atomic():
+
+        for prescription_id in visit_cart:
+
+            prescription_template = get_object_or_404(
+                PrescriptionTemplate,
+                id=prescription_id
+            )
 
             Prescription.objects.create(
                 visit=visit,
                 prescription_template=prescription_template,
                 prescription_group=prescription_group
             )
-    prescription_cart.pop(str(visit_id), None)
 
-    request.session['prescription_cart'] = prescription_cart
-    messages.success(request, 'prescription saved')
-    return redirect('prescription',visit_id=visit.id)
+    cart.pop(str(visit_id), None)
+    request.session['prescription_cart'] = cart
 
+    messages.success(request, 'Prescription saved successfully.')
+    return redirect('prescription', visit_id=visit.id)
 
 @role_required('Doctor')
 def print_prescription(request, visit_id, prescription_id):
@@ -801,8 +906,13 @@ def medicationView(request, visit_id):
             med.visit = visit
             med.save()
 
-            messages.success(request, 'Medication has sent successfully.')
-            return redirect('medication' , visit_id = visit_id)
+            return JsonResponse({
+                'success': True,
+                'message': 'Medication sent successfully.'})
+        return JsonResponse({
+            'success': False,
+            'errors': form.errors.get_json_data()}, status=400)
+    
     else:
         form = MedicationForm()
 
@@ -827,8 +937,13 @@ def certificateView(request, visit_id):
                 certificate.visit = visit
                 certificate.save()
 
-                messages.success(request, 'Certificate Saved.')
-                return redirect('certificate',visit_id=visit.id)
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Certificate saved successfully.'
+                })
+            return JsonResponse({
+            'success': False,
+            'errors': form.errors.get_json_data()}, status=400)
     else:
     
             if hasattr(visit, 'certificate'):
@@ -1044,6 +1159,33 @@ def payments(request):
 
     return render(request, 'admin/payments.html', context)
 
+@role_required('Admin')
+def othersList(request):
+    others = OtherPayment.objects.filter(status = 'done').order_by('-payment_date')
+    context = {'others' : others}
+    return render(request, 'admin/othersList.html', context)
+
+
+@role_required('Admin')
+def prescriptionsedit(request):
+    lines = PrescriptionTemplate.objects.all()
+    context = {'lines' : lines}
+    return render(request, 'admin/prescriptions.html', context)
+
+@role_required('Admin')
+def prescriptiondelete(request, pre_id):
+    line = PrescriptionTemplate.objects.get(id = pre_id)
+    if request.method == "POST":
+        line.delete()
+        return JsonResponse({
+            'success' : True,
+            'message' : 'Line deleted'
+        })
+    return JsonResponse({
+       'success' : False,
+       'message' :'something went wrong! try again!'
+
+    },status = 400)
 
 
 def get_user_role(user):

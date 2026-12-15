@@ -1,0 +1,106 @@
+{% extends "admin/layout.html" %}
+{% block title %} Others {% endblock title %} 
+{% block content %}
+
+
+<div class="container-fluid px-0">
+
+    <div class="mb-4 d-flex justify-content-between">
+        <div class="title">
+             <h2 class="fw-bold mb-1">Other Payments </h2>
+              <p class="text-muted mb-0">View and review other payments.</p>
+        </div>
+
+         <div class = 'text'>
+            <a  class=' btn btn-secondary' href="{% url 'payments' %}">Back</a>
+        </div>
+    
+       
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-0">
+
+            <div class="p-4 border-bottom">
+
+                <h5 class="fw-bold mb-1">
+                    Other Payment Records
+                </h5>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>No</th>
+
+                            <th class="px-4">
+                                Patient
+                            </th>
+
+                            <th>
+                               Reason
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for other in others %}
+
+                            <tr>
+                                <td>{{forloop.counter}}</td>
+                                
+                                <td class="px-4 fw-semibold">
+                                    <p>{{ other.name }}</p>
+                                </td>
+
+                                <td>
+                                    {{ other.reason }}
+                                </td>
+
+                                <td class="fw-semibold">
+                                     {{ other.amount }} birr
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="3"
+                                    class="text-center text-muted py-5">
+
+                                    No payments found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock content %}

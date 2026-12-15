@@ -1,0 +1,180 @@
+{% extends "admin/layout.html" %}
+{% block title %} Prescriptions {% endblock title %} 
+{% block content %}
+
+
+<div class="container-fluid px-0">
+
+    <div class="toast-container position-fixed top-0 end-0 p-3"
+     style="z-index: 1100;">
+
+    <div id="formToast" class="toast border-0 shadow" role="alert">
+
+        <div class="d-flex align-items-center">
+
+            <div id="toastMessage" class="toast-body">
+            </div>
+
+            <button type="button"
+                    class="btn-close me-3"
+                    data-bs-dismiss="toast">
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Prescription Lines </h2>
+        <p class="text-muted mb-0">View and delete lines</p>
+       
+    </div>
+    <div id="formMessage"></div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-0">
+
+            <div class="p-4 border-bottom">
+
+                <h5 class="fw-bold mb-1">
+                   Prescription Records
+                </h5>
+
+            </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>No</th>
+                            <th class="px-4">Lines</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for line in lines %}
+
+                            <tr id="line-{{ line.id }}">
+                                <td>{{ forloop.counter }}</td>
+
+                                <td class="px-4 fw-semibold">
+                                    {{ line.name }}
+                                </td>
+                            
+                                <td>
+                                    <form action="{% url 'prescriptiondelete' line.id %}"
+                                          method="POST"
+                                          class="lineform">
+                                
+                                        {% csrf_token %}
+                                
+                                        <button type="submit" class="btn btn-outline-danger linebtn">
+                                            Delete
+                                        </button>
+                                    
+                                    </form>
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="3"
+                                    class="text-center text-muted py-5">
+
+                                    No Prescriptions found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+document.querySelectorAll('.lineform').forEach(form => {
+
+    form.addEventListener('submit', async function(e) {
+
+        e.preventDefault();
+
+        const button = form.querySelector('.linebtn');
+        const row = form.closest('tr');
+
+        button.disabled = true;
+        button.innerText = 'Deleting...';
+
+        try {
+
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw data;
+            }
+
+            showToast(data.message, 'success');
+
+            row.remove();
+
+        } catch (error) {
+
+            showToast(error.message || 'Something went wrong.', 'danger');
+
+            button.disabled = false;
+            button.innerText = 'Delete';
+
+        }
+
+    });
+
+});
+
+
+function showToast(message, type) {
+
+    const toastElement = document.getElementById('formToast');
+
+    document.getElementById('toastMessage').textContent = message;
+
+    toastElement.classList.remove('text-bg-success', 'text-bg-danger');
+
+    toastElement.classList.add(
+        type === 'success' ? 'text-bg-success' : 'text-bg-danger'
+    );
+
+    const toast = bootstrap.Toast.getOrCreateInstance(toastElement, {
+        delay: 3500
+    });
+
+    toast.show();
+}
+
+</script>
+{% endblock content %}

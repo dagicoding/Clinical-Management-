@@ -12,20 +12,18 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
 
-        <form action="{% url 'certificate' visit.id %}" method="POST">
+        <form action="{% url 'certificate' visit.id %}" method="POST" id = 'formid'>
             {% csrf_token %}
             {{ form.as_p }}
 
+            <div class='mb-1' id="formMessage"></div>
             <div class="d-flex justify-content-end gap-2">
-
-                <button type="submit" class="btn px-4 text-white" style="background-color: #60BD13;">Save Certificate</button>
+                <button type="submit" class="btn px-4 text-white" style="background-color: #60BD13;" id = 'btnid'>Save Certificate</button>
 
                 <a href="{% url 'certificatePrint' visit.id %}"
                    class="btn btn-outline-secondary px-4">
                     Print
                 </a>
-
-                
 
             </div>
 
@@ -34,23 +32,51 @@
     </div>
 </div>
 
+<script>
+document.getElementById('formid').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const button = document.getElementById('btnid');
+    const message = document.getElementById('formMessage');
+
+    button.disabled = true;
+    button.innerText = 'Saving...';
+    message.textContent = '';
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw data;
+        }
+
+        message.className = 'alert alert-success';
+        message.textContent = data.message;
+
+    } catch (error) {
+        message.className = 'alert alert-danger';
+
+        if (error.errors) {
+            message.textContent = Object.entries(error.errors)
+                .map(([field, errors]) =>
+                    field + ': ' + errors.map(item => item.message).join(', ')
+                )
+                .join(' | ');
+        } else {
+            message.textContent = error.message || 'Something went wrong.';
+        }
+
+    } finally {
+        button.disabled = false;
+        button.innerText = 'Save Certificate';
+    }
+});
+</script>
+
 {% endblock treatment_content %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>certificate</title>
-</head>
-<body>
-    <h1>Certificate for {{visit.patient.name}}</h1>
-    <form action="{% url 'certificate' visit.id %}" method ="POST">
-        {% csrf_token %}
-        {{form.as_p}}
-        <button>save Medical certificate</button>
-        <button><a href="{% url 'certificatePrint' visit.id %}">Print</a></button>
-    </form>
-    
-    
-</body>
-</html>

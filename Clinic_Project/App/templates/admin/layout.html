@@ -42,22 +42,21 @@
                        class="reception-link {% if request.resolver_match.url_name == 'reports' %}active  text-black {% endif %}">
                        Reports 
                     </a>
-                    <a href="{% url 'payments' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'payments' %}active  text-black {% endif %}">
+                    <a href="{% url 'payments' %}" 
+                       class="reception-link {% if request.resolver_match.url_name == 'payments' or request.resolver_match.url_name == 'othersList' %}active  text-black {% endif %}">
                        Payments 
                     </a>
                      <a href="{% url 'patientHistory' %}"
                        class="reception-link {% if request.resolver_match.url_name == 'patientHistory' or request.resolver_match.url_name == 'patientDetail' %}active  text-black {% endif %}">
                        Patient History 
                     </a>
-                    <a href="{% url 'labrtestSetting' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'labrtestSetting' %}active  text-black {% endif %}">
-                       Lab Setting 
-                    </a>
-                    <a href="{% url 'staff_list' %}"
-                       class="reception-link {% if request.resolver_match.url_name == 'staff_list' or request.resolver_match.url_name == 'create_staff' or request.resolver_match.url_name == 'change_staff_password' %}active  text-black {% endif %}">
-                        User Setting
-                    </a>
+                    <select class="mt-2 bg-light form-control " onchange="if (this.value) window.location.href = this.value;">                      
+                        <option value="">Settings</option>
+                        <option value="{% url 'labrtestSetting' %}" {% if request.resolver_match.url_name == 'labrtestSetting' %} Selected {% endif %}>Lab setting</option>
+                        <option value="{% url 'staff_list' %}" {% if request.resolver_match.url_name == 'staff_list' %} selected {% endif %}>Staff Setting</option>
+                        <option value="{% url 'prescriptionsedit' %}" {% if request.resolver_match.url_name == 'prescriptionsedit' %} selected {% endif %}>Prescriptions</option>
+                    </select>
+                    
                      
                     <a href="{% url 'logout' %}" class="btn btn-danger mt-3 mb-2 " style="margin-left: 10px;">Logout</a>
                 </nav>
