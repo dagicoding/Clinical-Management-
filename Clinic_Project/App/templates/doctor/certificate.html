@@ -12,13 +12,13 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
 
-        <form action="{% url 'certificate' visit.id %}" method="POST" id = 'formid'>
+        <form action="{% url 'certificate' visit.id %}" method="POST" id = 'certificateForm'>
             {% csrf_token %}
             {{ form.as_p }}
 
             <div class='mb-1' id="formMessage"></div>
-            <div class="d-flex justify-content-end gap-2">
-                <button type="submit" class="btn px-4 text-white" style="background-color: #60BD13;" id = 'btnid'>Save Certificate</button>
+            <div class="d-flex justify-content-start gap-2 ">
+                <button type="submit" class="btn px-4 text-white" style="background-color: #60BD13;" id = 'certibtn'>Save Certificate</button>
 
                 <a href="{% url 'certificatePrint' visit.id %}"
                    class="btn btn-outline-secondary px-4">
@@ -33,18 +33,19 @@
 </div>
 
 <script>
-document.getElementById('formid').addEventListener('submit', async function(e) {
+
+    document.getElementById('certificateForm').addEventListener('submit', async function(e) {
+
     e.preventDefault();
 
     const form = this;
-    const button = document.getElementById('btnid');
-    const message = document.getElementById('formMessage');
+    const button = document.getElementById('certibtn');
 
     button.disabled = true;
     button.innerText = 'Saving...';
-    message.textContent = '';
 
     try {
+
         const response = await fetch(form.action, {
             method: 'POST',
             body: new FormData(form)
@@ -56,27 +57,26 @@ document.getElementById('formid').addEventListener('submit', async function(e) {
             throw data;
         }
 
-        message.className = 'alert alert-success';
-        message.textContent = data.message;
-
-    } catch (error) {
-        message.className = 'alert alert-danger';
-
-        if (error.errors) {
-            message.textContent = Object.entries(error.errors)
-                .map(([field, errors]) =>
-                    field + ': ' + errors.map(item => item.message).join(', ')
-                )
-                .join(' | ');
-        } else {
-            message.textContent = error.message || 'Something went wrong.';
+        if (!data.success) {
+            throw data;
         }
 
+        showToast(data.message, 'success');
+
+
+    } catch (error) {
+
+        showToast(error.message || 'Something went wrong!', 'error');
+
     } finally {
+
         button.disabled = false;
         button.innerText = 'Save Certificate';
+
     }
+
 });
+
 </script>
 
 {% endblock treatment_content %}

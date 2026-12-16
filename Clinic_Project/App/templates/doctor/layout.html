@@ -73,13 +73,41 @@
 <script src="{% static 'styles/bootstrap5.3.8/js/bootstrap.bundle.min.js' %}"></script>
 <script>
 
-    document.addEventListener('DOMContentLoaded', function () {
-    const toasts = document.querySelectorAll('.toast');
-    toasts.forEach(function (toastElement) {
-        const toast = new bootstrap.Toast(toastElement, {delay: 3000});
-        toast.show();
-        });
-    });
+     function showToast(message, type = 'success') {
+
+    if (!message || !message.trim()) {
+    return;
+}
+
+    const toastElement = document.getElementById('ajaxToast');
+    const toastMessage = document.getElementById('ajaxToastMessage');
+
+    toastMessage.textContent = message;
+
+    toastElement.classList.remove(
+        'text-bg-success',
+        'text-bg-danger',
+        'text-bg-warning'
+    );
+
+    if (type === 'success') {
+        toastElement.classList.add('text-bg-success');
+    } else if (type === 'error') {
+        toastElement.classList.add('text-bg-danger');
+    } else {
+        toastElement.classList.add('text-bg-warning');
+    }
+
+    const toast = bootstrap.Toast.getOrCreateInstance(
+        toastElement,
+        { delay: 4000 }
+    );
+
+    toast.show();
+}
+
+
+
 
 
     document.getElementById('resultForm').addEventListener('submit', function () {

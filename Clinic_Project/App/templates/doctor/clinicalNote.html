@@ -15,13 +15,14 @@
 
         <form method="POST"
               action="{% url 'add_complaint' visit.id %}"
-              class="d-flex gap-2 mb-3">
+              class="d-flex gap-2 mb-3 " id="complaintForm" >
 
             {% csrf_token %}
 
             <select name="complaint"
                     class="form-select"
-                    style="max-width: 450px;">
+                    style="max-width: 450px;"
+                    id="complaintSelect">
 
                 <option value="">Select a common complaint</option>
 
@@ -37,10 +38,10 @@
 
             </select>
 
-            <button type="submit"class="btn btn-outline-primary px-4">Add to note</button>
+            <button type="submit"class="btn btn-outline-primary px-4" id="addComplaintButton">Add to note</button>
         </form>
 
-        <form method="POST" id="resultForm">
+        <form method="POST" id="ClinicalForm">
 
             {% csrf_token %}
 
@@ -64,11 +65,8 @@
             </div>
 
 
-            <div class="d-flex justify-content-end mt-4">
-
-                <button type="submit" id="registerButton" class="btn text-white" style="background-color: #60BD13;">
-                <span id="registerText">Save Clinical Note </span>
-                <span id="registerSpinner" class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span></button>
+            <div class="d-flex justify-content-start mt-4">
+                <button type="submit" id="clinicalbtn" class="btn text-white" style="background-color: #60BD13;">Save Clinical Form</button>
             </div>
 
         </form>
@@ -80,7 +78,6 @@
 
 <style>
 
-    /* Clinical note textareas */
 
     #id_Chief_complaint,
     #id_physical_examination,
@@ -97,8 +94,6 @@
     }
 
 
-    /* Focus */
-
     #id_Chief_complaint:focus,
     #id_physical_examination:focus,
     #id_assessment:focus,
@@ -109,21 +104,119 @@
     }
 
 
-    /* Select */
-
     .form-select {
         border-radius: 8px;
         min-height: 42px;
     }
 
 
-    /* Buttons */
-
     .btn {
         border-radius: 8px;
     }
 
 </style>
+
+
+<script>
+
+
+document.getElementById('complaintForm').addEventListener('submit', async function(e) {
+
+    e.preventDefault();
+
+    const form = this;
+    const button = document.getElementById('addComplaintButton');
+    const select = document.getElementById('complaintSelect');
+    const textarea = document.getElementById('complaintTextArea');
+
+    button.disabled = true;
+    button.innerText = 'Adding...';
+
+    try {
+
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw data;
+        }
+
+        if (!data.success) {
+            throw data;
+        }
+
+        const currentText = textarea.value.trim();
+
+        textarea.value = currentText
+            ? currentText + '\n' + data.complaint
+            : data.complaint;
+
+        select.value = '';
+        showToast(data.message, 'success');
+
+    } catch (error) {
+
+        showToast(error.message || 'Something went wrong!', 'error');
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = 'Add to note';
+
+    }
+
+});
+
+
+
+
+document.getElementById('ClinicalForm').addEventListener('submit', async function(e) {
+
+    e.preventDefault();
+
+    const form = this;
+    const button = document.getElementById('clinicalbtn');
+
+    button.disabled = true;
+    button.innerText = 'saving...';
+
+    try {
+
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw data;
+        }
+
+        if (!data.success) {
+            throw data;
+        }
+
+        showToast(data.message, 'success');
+
+    } catch (error) {
+
+        showToast(error.message || 'Something went wrong!', 'error');
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = 'Save Clinical Form';
+
+    }
+
+});
+
+</script>
 
 {% endblock treatment_content %}
 

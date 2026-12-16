@@ -91,7 +91,7 @@ class ClinicalNoteForm(forms.ModelForm):
             'plan'
         ]
         widgets = {
-            'Chief_complaint': forms.Textarea(attrs={'rows': 4, 'cols': 50}),
+            'Chief_complaint': forms.Textarea(attrs={'rows': 4, 'cols': 50 , 'id' : 'complaintTextArea', 'class' : 'form-control'}),
         }
 
     def __init__(self, *args, **kwargs):

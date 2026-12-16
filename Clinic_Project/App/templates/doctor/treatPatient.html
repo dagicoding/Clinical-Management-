@@ -1,63 +1,328 @@
 {% extends "doctor/layout.html" %}
+{% load static %}
+{% load humanize %}
 {% block title %}
     Treat Patient
 {% endblock title %}
 
 {% block content %}
 
+<style>
+.ai-launcher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.ai-launcher-tip {
+    background: #fff;
+    color: #234c10;
+    border: 1px solid #dcebd0;
+    border-radius: 16px 16px 16px 4px;
+    padding: 10px 14px;
+    text-align: left;
+    box-shadow: 0 8px 26px rgba(20, 50, 10, .14);
+    animation: tipIn .5s .4s ease both;
+}
+
+.ai-launcher-tip strong { display: block; font-size: 13px; }
+.ai-launcher-tip small  { display: block; font-size: 11px; color: #6b7280; }
+
+.ai-launcher-orb {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 30px;
+    background: linear-gradient(135deg, #7ad62a, #3f8f0c);
+    box-shadow: 0 10px 28px rgba(96, 189, 19, .45);
+    transition: transform .2s ease;
+}
+
+.ai-launcher-orb img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.ai-launcher-orb::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border: 2px solid #60BD13;
+    border-radius: 50%;
+    animation: aiPulse 2.2s infinite;
+}
+
+.ai-launcher-orb::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid #fff;
+}
+
+.ai-launcher:hover .ai-launcher-orb { transform: translateY(-3px) scale(1.05); }
+.ai-launcher:focus-visible .ai-launcher-orb { outline: 3px solid #234c10; outline-offset: 4px; }
+
+@keyframes aiPulse {
+    0%   { transform: scale(.95); opacity: .7; }
+    100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes tipIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Chat panel ---------- */
+#patientHistoryModal {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.show { opacity: .35; }
+
+#patientHistoryModal .modal-dialog {
+    max-width: 680px;
+    margin: 1rem 1rem 1rem auto;
+}
+
+#patientHistoryModal .modal-content {
+    height: 100%;
+    border: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .25);
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    color: #fff;
+    background: linear-gradient(135deg, #2f6d0b, #60BD13);
+}
+
+.chat-avatar {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f7dc;
+    color: #3f8f0c;
+    font-size: 19px;
+}
+
+.chat-header h5 { margin: 0; font-size: 16px; font-weight: 700; }
+.chat-header small { opacity: .85; font-size: 12px; }
+
+#patientHistoryContent {
+    background: #f5f8f2;
+    padding: 20px;
+}
+
+.chat-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    animation: msgIn .35s ease both;
+}
+
+@keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.chat-bubble {
+    min-width: 0;
+    flex: 1;
+    background: #fff;
+    border: 1px solid #e4eddd;
+    border-radius: 4px 18px 18px 18px;
+    padding: 14px 16px;
+    font-size: 14px;
+}
+
+.typing { display: inline-flex; gap: 5px; padding: 4px 0; }
+
+.typing span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #60BD13;
+    animation: blink 1.2s infinite;
+}
+
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes blink {
+    0%, 80%, 100% { opacity: .25; }
+    40%           { opacity: 1; }
+}
+
+/* Patient snapshot */
+.patient-name { font-size: 18px; font-weight: 700; color: #234c10; }
+
+.patient-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+
+.patient-tags span {
+    background: #eef8e6;
+    color: #315d18;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.history-allergy {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #9a3412;
+    font-weight: 600;
+}
+
+/* Filter chips */
+.chat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px 46px; }
+
+.chat-chip {
+    border: 1px solid #b9dca2;
+    background: #fff;
+    color: #315d18;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+.chat-chip.active { background: #60BD13; border-color: #60BD13; color: #fff; }
+
+/* Visits */
+.history-visit {
+    background: #fff;
+    border: 1px solid #e4eddd;
+    border-radius: 14px;
+    margin: 0 0 12px 46px;
+    overflow: hidden;
+}
+
+.history-visit summary {
+    padding: 14px 16px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.history-visit summary .status {
+    float: right;
+    font-size: 11px;
+    background: #eef8e6;
+    color: #315d18;
+    border-radius: 20px;
+    padding: 2px 10px;
+}
+
+.history-visit-content { padding: 4px 16px 6px; border-top: 1px solid #edf2e9; }
+
+.history-section { padding: 12px 0; border-bottom: 1px dashed #e1ebda; }
+.history-section:last-child { border-bottom: 0; }
+
+.history-section h6 {
+    color: #447b20;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.history-section p { font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+
+.vital-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 8px;
+}
+
+.vital-grid div { background: #f5f8f2; border-radius: 10px; padding: 8px 10px; }
+.vital-grid small { display: block; color: #6b7280; font-size: 11px; }
+.vital-grid b { font-size: 15px; }
+
+@media (max-width: 576px) {
+    .ai-launcher { left: 16px; bottom: 16px; }
+    .ai-launcher-tip { display: none; }
+    #patientHistoryModal .modal-dialog { margin: .5rem; }
+    .chat-chips, .history-visit { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-launcher-orb::before, .ai-launcher-tip, .chat-row, .typing span { animation: none; }
+}
+</style>
+
 <div class="container-fluid px-0">
 
-    {% if messages %}
-    <div class="toast-container position-fixed top-0 start-50 p-3"
-         style="z-index: 1080;">
-
-        {% for message in messages %}
-
-            <div class="toast align-items-center text-white border-0" style="background-color: #60BD13;"
-                 role="alert"
-                 aria-live="assertive"
-                 aria-atomic="true">
-
-                <div class="d-flex">
-
-                    <div class="toast-body">
-                        {{ message }}
-                    </div>
-
-                    <button type="button"
-                            class="btn-close btn-close-white me-2 m-auto"
-                            data-bs-dismiss="toast">
-                    </button>
-
-                </div>
-
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;">
+        <div id="ajaxToast" class="toast align-items-center border-0"
+             role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="ajaxToastMessage"></div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
-
-        {% endfor %}
-
+        </div>
     </div>
-{% endif %}
 
+    {% if messages %}
+    <div class="toast-container position-fixed top-0 start-50 p-3" style="z-index: 1080;">
+        {% for message in messages %}
+            <div class="toast align-items-center text-white border-0" style="background-color: #60BD13;"
+                 role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">{{ message }}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <div class="d-flex justify-content-between align-items-start mb-4">
-
         <div>
-            <a href="{% url 'doctorVisits' %}"
-               class="text-decoration-none text-success fw-semibold">
+            <a href="{% url 'doctorVisits' %}" class="text-decoration-none text-success fw-semibold">
                 ← Back to patients
             </a>
 
-            <h2 class="fw-bold mt-4 mb-1">
-                {{ visit.patient.name }}
-            </h2>
+            <h2 class="fw-bold mt-4 mb-1">{{ visit.patient.name }}</h2>
 
             <p class="text-muted mb-2">
-                {{visit.patient.age}} years,{{visit.patient.city}}, phone {{ visit.patient.phone }}
+                {{ visit.patient.age }} years, {{ visit.patient.city }}, phone {{ visit.patient.phone }}
             </p>
 
             <span class="badge bg-warning text-dark">Card No: {{ visit.patient.card_number }}</span>
-            
-
         </div>
 
         <form action="{% url 'completeVisit' visit.id %}" method="POST">
@@ -75,8 +340,6 @@
                     <small class="text-muted">kg</small>
                 </div>
             </div>
-
-
             <div class="col">
                 <div class="p-3 border-end">
                     <small class="text-muted d-block">Temperature</small>
@@ -84,8 +347,6 @@
                     <small class="text-muted">°C</small>
                 </div>
             </div>
-
-
             <div class="col">
                 <div class="p-3 border-end">
                     <small class="text-muted d-block">Blood pressure</small>
@@ -93,8 +354,6 @@
                     <small class="text-muted">mmHg</small>
                 </div>
             </div>
-
-
             <div class="col">
                 <div class="p-3 border-end">
                     <small class="text-muted d-block">Pulse</small>
@@ -102,8 +361,6 @@
                     <small class="text-muted">bpm</small>
                 </div>
             </div>
-
-
             <div class="col">
                 <div class="p-3">
                     <small class="text-muted d-block">Respiratory rate</small>
@@ -111,215 +368,316 @@
                     <small class="text-muted">/min</small>
                 </div>
             </div>
-
         </div>
-
     </div>
-
 
     <div class="border-bottom mb-4">
-
         <div class="d-flex flex-wrap gap-4">
-
             <a href="{% url 'clinicalNote' visit.id %}"
-                class="treatment-tab {% if request.resolver_match.url_name == 'clinicalNote' %}active  text-black {% endif %}">
-                Clinical note
-            </a>
-
+               class="treatment-tab {% if request.resolver_match.url_name == 'clinicalNote' %}active text-black{% endif %}">Clinical note</a>
             <a href="{% url 'labRequest' visit.id %}"
-               class="treatment-tab {% if request.resolver_match.url_name == 'labRequest' %}active  text-black {% endif %}">
-                Lab request
-            </a>
-
+               class="treatment-tab {% if request.resolver_match.url_name == 'labRequest' %}active text-black{% endif %}">Lab request</a>
             <a href="{% url 'labresults' visit.id %}"
-               class="treatment-tab {% if request.resolver_match.url_name == 'labresults' %}active  text-black {% endif %}">
-                Lab result
-            </a>
-
+               class="treatment-tab {% if request.resolver_match.url_name == 'labresults' %}active text-black{% endif %}">Lab result</a>
             <a href="{% url 'prescription' visit.id %}"
-               class="treatment-tab {% if request.resolver_match.url_name == 'prescription' %}active  text-black {% endif %}">
-                Prescription
-            </a>
-
+               class="treatment-tab {% if request.resolver_match.url_name == 'prescription' %}active text-black{% endif %}">Prescription</a>
             <a href="{% url 'medication' visit.id %}"
-               class="treatment-tab {% if request.resolver_match.url_name == 'medication' %}active  text-black {% endif %}">
-                Medication
-            </a>
-
+               class="treatment-tab {% if request.resolver_match.url_name == 'medication' %}active text-black{% endif %}">Medication</a>
             <a href="{% url 'certificate' visit.id %}"
-               class="treatment-tab {% if request.resolver_match.url_name == 'certificate' %}active  text-black {% endif %}">
-                Certificate
-            </a>
+               class="treatment-tab {% if request.resolver_match.url_name == 'certificate' %}active text-black{% endif %}">Certificate</a>
             <a href="{% url 'referral' visit.id %}"
-               class="treatment-tab {% if request.resolver_match.url_name == 'referral' %}active  text-black {% endif %}">
-                Refferral
-            </a>
-
+               class="treatment-tab {% if request.resolver_match.url_name == 'referral' %}active text-black{% endif %}">Referral</a>
         </div>
-
     </div>
 
-
     <div class="card border-0 shadow-sm">
-
         <div class="card-body p-4">
             {% block treatment_content %}{% endblock treatment_content %}
         </div>
-
     </div>
+
+    <!-- Chatbot launcher -->
+    <button type="button" class="ai-launcher" id="loadPatientHistory"
+            aria-label="Open AI patient summary"
+            data-url="{% url 'patient_history_summary' visit.patient.id visit.id %}">
+        <span class="ai-launcher-tip">
+            <strong>Patient History</strong>
+            <small>check patient past visits</small>
+        </span>
+        <span class="ai-launcher-orb">
+            <img src="{% static 'images/icon.png' %}" alt=""
+                 onerror="this.outerHTML='<i class=&quot;bi bi-robot&quot;></i>'">
+        </span>
+    </button>
 
 </div>
 
+<!-- Chat panel -->
+<div class="modal fade" id="patientHistoryModal" tabindex="-1"
+     aria-labelledby="patientHistoryTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+
+            <div class="chat-header">
+                <span class="chat-avatar"><img src="{% static 'images/icon.png'%}" width='60px'></span>
+                <div class="me-auto">
+                    <h5 id="patientHistoryTitle">Patient History</h5>
+                    <small>Previous consultations and clinical records</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body" id="patientHistoryContent" aria-live="polite"></div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const button = document.getElementById('loadPatientHistory');
+    const modalElement = document.getElementById('patientHistoryModal');
+    const content = document.getElementById('patientHistoryContent');
+
+    if (!button || !modalElement || !content) return;
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
+
+    function show(value) {
+        return value === null || value === undefined || value === '' ? 'Not recorded' : value;
+    }
+
+    // A message from the bot: avatar + bubble. Returns the bubble.
+    function botMessage(text) {
+        const row = el('div', 'chat-row');
+        const avatar = el('span', 'chat-avatar');
+        avatar.appendChild(el('i', 'bi bi-robot'));
+        const bubble = el('div', 'chat-bubble', text);
+        row.append(avatar, bubble);
+        content.appendChild(row);
+        return bubble;
+    }
+
+    function addField(container, label, value) {
+        const row = el('p', 'mb-1');
+        row.append(el('strong', '', label + ': '), el('span', '', show(value)));
+        container.appendChild(row);
+    }
+
+    function addSection(container, type, title, callback) {
+        const section = el('div', 'history-section');
+        section.dataset.type = type;
+        section.appendChild(el('h6', '', title));
+        callback(section);
+        container.appendChild(section);
+    }
+
+    function filterVisits(type) {
+        content.querySelectorAll('.history-visit').forEach((card, index) => {
+            let matches = 0;
+            card.querySelectorAll('.history-section').forEach(section => {
+                const visible = type === 'all' || section.dataset.type === type;
+                section.hidden = !visible;
+                if (visible) matches++;
+            });
+            card.hidden = matches === 0;
+            card.open = type === 'all' ? index === 0 : true;
+        });
+    }
+
+    function addChips() {
+        const chips = el('div', 'chat-chips');
+        const options = [
+            ['all', 'Everything'],
+            ['vitals', 'Vitals'],
+            ['notes', 'Clinical notes'],
+            ['labs', 'Lab results'],
+            ['meds', 'Medicines']
+        ];
+
+        options.forEach(([type, label]) => {
+            const chip = el('button', 'chat-chip' + (type === 'all' ? ' active' : ''), label);
+            chip.type = 'button';
+            chip.addEventListener('click', () => {
+                chips.querySelectorAll('.chat-chip').forEach(c => c.classList.toggle('active', c === chip));
+                filterVisits(type);
+            });
+            chips.appendChild(chip);
+        });
+
+        content.appendChild(chips);
+    }
+
+
+    function naturalTime(dateInput) {
+    const date = new Date(dateInput);
+    if (isNaN(date)) return dateInput; // Fallback if date string is invalid
+
+    const seconds = Math.round((date - Date.now()) / 1000);
+    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+    const units = [
+      { unit: 'year',   seconds: 31536000 },
+      { unit: 'month',  seconds: 2592000 },
+      { unit: 'week',   seconds: 604800 },
+      { unit: 'day',    seconds: 86400 },
+      { unit: 'hour',   seconds: 3600 },
+      { unit: 'minute', seconds: 60 },
+      { unit: 'second', seconds: 1 }
+    ];
+
+    for (const { unit, seconds: unitSeconds } of units) {
+      if (Math.abs(seconds) >= unitSeconds || unit === 'second') {
+        const value = Math.round(seconds / unitSeconds);
+        if (unit === 'second' && Math.abs(value) < 10) return 'just now';
+        return rtf.format(value, unit);
+      }
+    }
+  }
+
+
+    function renderVisit(visit, index) {
+        const details = el('details', 'history-visit');
+        details.open = index === 0;
+
+        const summary = el('summary', '', naturalTime(visit.visit_date));
+        summary.appendChild(el('span', 'status', visit.status));
+        details.appendChild(summary);
+
+        const body = el('div', 'history-visit-content');
+
+        if (visit.vitals) {
+            addSection(body, 'vitals', 'Vital signs', section => {
+                const grid = el('div', 'vital-grid');
+                [
+                    ['Weight (kg)', visit.vitals.weight],
+                    ['Temp (°C)', visit.vitals.temperature],
+                    ['BP (mmHg)', visit.vitals.blood_pressure],
+                    ['Pulse (bpm)', visit.vitals.pulse],
+                    ['Resp. (/min)', visit.vitals.respiratory]
+                ].forEach(([label, value]) => {
+                    const box = el('div');
+                    box.append(el('small', '', label), el('b', '', value ?? '—'));
+                    grid.appendChild(box);
+                });
+                section.appendChild(grid);
+            });
+        }
+
+        if (visit.clinical_note) {
+            addSection(body, 'notes', 'Clinical notes', section => {
+                addField(section, 'Chief complaint', visit.clinical_note.complaint);
+                addField(section, 'Examination', visit.clinical_note.examination);
+                addField(section, 'Assessment', visit.clinical_note.assessment);
+                addField(section, 'Plan', visit.clinical_note.plan);
+            });
+        }
+
+        addSection(body, 'labs', 'Laboratory', section => {
+            if (!visit.laboratory.length) addField(section, 'Tests', 'No laboratory records');
+
+            visit.laboratory.forEach(test => {
+                addField(section, test.name, `${show(test.result)} (${show(test.result_status)})`);
+            });
+        });
+
+        addSection(body, 'meds', 'Prescriptions', section => {
+            if (!visit.prescriptions.length) addField(section, 'Prescriptions', 'None recorded');
+            visit.prescriptions.forEach(item => addField(section, 'Medicine', item.name));
+        });
+
+        addSection(body, 'meds', 'Medications', section => {
+            if (!visit.medications.length) addField(section, 'Medications', 'None recorded');
+
+            visit.medications.forEach(item => {
+                addField(section, item.name, item.administered ? 'Administered' : 'Not administered');
+            });
+        });
+
+        if (visit.certificate) {
+            addSection(body, 'other', 'Certificate', section => {
+                addField(section, 'Diagnosis', visit.certificate.diagnosis);
+                addField(section, 'Recommendation', visit.certificate.recommendation);
+                addField(section, 'Days of rest', visit.certificate.days_of_rest);
+            });
+        }
+
+        if (visit.referral) {
+            addSection(body, 'other', 'Referral', section => {
+                addField(section, 'Diagnosis', visit.referral.diagnosis);
+                addField(section, 'Reason', visit.referral.reason);
+            });
+        }
+
+        details.appendChild(body);
+        content.appendChild(details);
+    }
+
+    function renderHistory(data) {
+        content.replaceChildren();
+
+        const patient = data.patient;
+        const card = botMessage();
+
+        card.appendChild(el('div', 'patient-name', patient.name));
+
+        const tags = el('div', 'patient-tags');
+        [
+            `Card ${show(patient.card_number)}`,
+            `Age: ${show(patient.age)}`,
+            `Sex: ${show(patient.sex)}`,
+            `Previous visits: ${data.total_visits}`
+        ].forEach(text => tags.appendChild(el('span', '', text)));
+        card.appendChild(tags);
+
+        card.appendChild(el('div', 'history-allergy', `⚠ Allergy: ${patient.allergy || 'Not recorded'}`));
+
+        if (!data.history.length) {
+            botMessage('I found no previous visit history for this patient.');
+            return;
+        }
+
+        botMessage('Here are the past visits. What would you like to focus on?');
+        addChips();
+        data.history.forEach(renderVisit);
+    }
+
+    button.addEventListener('click', async function () {
+
+        modal.show();
+        content.replaceChildren();
+
+        const typing = el('span', 'typing');
+        typing.setAttribute('aria-label', 'Loading patient history');
+        typing.append(el('span'), el('span'), el('span'));
+        botMessage().appendChild(typing);
+
+        try {
+            const response = await fetch(button.dataset.url);
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Unable to load patient history.');
+            }
+
+            renderHistory(data);
+
+        } catch (error) {
+            content.replaceChildren();
+            botMessage(error.message).classList.add('text-danger');
+        }
+    });
+
+});
+</script>
 
 {% endblock content %}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Treat</title>
-</head>
-<body>
-    <div class="Patient_info">
-        <h3>Patient Info</h3>
-            <table>
-                <tr>
-                    <th>Name</th>
-                    <td>{{visit.patient.name}}</td>
-                </tr>
-                <tr>
-                    <th>Age</th>
-                    <td>{{visit.patient.age}}</td>
-                </tr>
-                <tr>
-                    <th>Allergy</th>
-                    <td>{{visit.patient.allergy}}</td>
-                </tr>
-                <tr>
-                    <th>Zone</th>
-                    <td>{{visit.patient.zone}}</td>
-                </tr>
-                <tr>
-                    <th>City</th>
-                    <td>{{visit.patient.city}}</td>
-                </tr>
-                <tr>
-                    <th>Phone</th>
-                    <td>{{visit.patient.phone}}</td>
-                </tr>
-            </table>
-    </div>
-
-    <div class="vital_signs">
-        <h3>Vital Signs</h3>
-            <table>
-                <tr>
-                    <th>weight</th>
-                    <td>{{vital_signs.weight}}</td>
-                </tr>
-                <tr>
-                    <th>Temp</th>
-                    <td>{{vital_signs.temprature}}</td>
-                </tr>
-                <tr>
-                    <th>Blood pressure</th>
-                    <td>{{vital_signs.blood_pressure }}</td>
-                </tr>
-                <tr>
-                    <th>Puls</th>
-                    <td>{{vital_signs.pulse}}</td>
-                </tr>
-                <tr>
-                    <th>Respiratory Rate</th>
-                    <td>{{vital_signs.respiratory}}</td>
-                </tr>
-            </table>
-    </div>
-
-
-    <a href="{% url 'clinicalNote' visit.id %}">Clinical Note</a>
-    <a href="{% url 'labRequest' visit.id %}">Lab request</a>
-    <a href="{% url 'labresults'  visit.id%}">Lab result</a>
-    <a href="{% url 'prescription' visit.id %}">prescription</a>
-    <a href="{% url 'medication' visit.id %}">Medication</a>
-    <a href="{% url 'certificate' visit.id%}">Certificate</a>
-    <form action = "{% url 'completeVisit' visit.id %}" method = "POST">
-        {% csrf_token %}
-        <button type = 'submit'>Complete</button>
-    </form>
-    
-</body>
-</html>

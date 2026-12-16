@@ -36,7 +36,7 @@ urlpatterns = [
 
     path('OtherNurse/', views.otherNurse, name = 'otherNurse'),
     path('OtherNurseCheck/<int:other_id>/', views.otherNurseCheck, name = 'otherNurseCheck'),
-
+    path('patient-history-summary/<int:patient_id>/<int:visit_id>/',views.patientHistorySummary,name='patient_history_summary'),
     path('labresult/<int:visit_id>/', views.labResult, name = 'labresults'),
     path('prescription/<int:visit_id>/',views.prescription,name='prescription'),
     path('prescriptionlines/', views.prescriptionlines, name = 'prescriptionlines'),

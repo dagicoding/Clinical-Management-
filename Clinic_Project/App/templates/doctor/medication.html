@@ -9,33 +9,33 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
 
-        <form action="{% url 'medication' visit.id %}" method="POST" id="formid">
+        <form action="{% url 'medication' visit.id %}" method="POST" id='medicationForm'>
             {% csrf_token %}
             {{ form.as_p }}
-            <div class="text-end">
-                <button type="submit" id="btnid" class="btn text-white" style="background-color: #60BD13;">Send </button>
+            <div class="text-start">
+                <button type="submit" class="btn text-white" style="background-color: #60BD13;" id='medbtn'>Send </button>
             </div>
             </div>
         </form>
-        <div id='formMessage'></div>
-
     </div>
 </div>
 
 
+
 <script>
-document.getElementById('formid').addEventListener('submit', async function(e) {
+
+    document.getElementById('medicationForm').addEventListener('submit', async function(e) {
+
     e.preventDefault();
 
     const form = this;
-    const button = document.getElementById('btnid');
-    const message = document.getElementById('formMessage');
+    const button = document.getElementById('medbtn');
 
     button.disabled = true;
-    button.innerText = 'Saving...';
-    message.textContent = '';
+    button.innerText = 'Sending...';
 
     try {
+
         const response = await fetch(form.action, {
             method: 'POST',
             body: new FormData(form)
@@ -47,27 +47,26 @@ document.getElementById('formid').addEventListener('submit', async function(e) {
             throw data;
         }
 
-        message.className = 'alert alert-success';
-        message.textContent = data.message;
-
-    } catch (error) {
-        message.className = 'alert alert-danger';
-
-        if (error.errors) {
-            message.textContent = Object.entries(error.errors)
-                .map(([field, errors]) =>
-                    field + ': ' + errors.map(item => item.message).join(', ')
-                )
-                .join(' | ');
-        } else {
-            message.textContent = error.message || 'Something went wrong.';
+        if (!data.success) {
+            throw data;
         }
 
+        showToast(data.message, 'success');
+
+
+    } catch (error) {
+
+        showToast(error.message || 'Something went wrong!', 'error');
+
     } finally {
-        button.disabled = false;
+
+        button.disabled = true;
         button.innerText = 'Send';
+
     }
+
 });
+
 </script>
 
 {% endblock treatment_content %}

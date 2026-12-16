@@ -63,7 +63,7 @@ class OtherPayment(models.Model):
         return f'{self.name} other {self.type}'
 
 class ServiceFee(models.Model):
-    amount = models.DecimalField(max_digits=10, decimal_places=0)
+    amount = models.DecimalField(max_digits=10, decimal_places=0, default=100)
 
     def __str__(self):
         return f"card fee- {self.amount}"

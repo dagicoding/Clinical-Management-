@@ -100,6 +100,7 @@
                             {% csrf_token %}
                             <button type="submit" id="sendLabButton"
                                     class="btn btn-primary w-100 py-2"
+                                    id = 'requestbtn'
                                     {% if not selected_tests %}disabled{% endif %}>
                                 Send Lab Request</button>
                         </form>
@@ -118,19 +119,30 @@
 
 
 
+
 <script>
 (function () {
     const csrfToken = document.querySelector('#sendLabForm [name="csrfmiddlewaretoken"]').value;
     const list = document.getElementById('selectedList');
 
+    // Toast message
     function showToast(message, type) {
-        const el = document.getElementById('formToast');
+        if (!message) return;
+
+        const el = document.getElementById('ajaxToast');
+        const toastMessage = document.getElementById('ajaxToastMessage');
+
+        if (!el || !toastMessage) return;
+
         el.classList.remove('text-bg-success', 'text-bg-danger');
         el.classList.add(type === 'success' ? 'text-bg-success' : 'text-bg-danger');
-        document.getElementById('toastMessage').textContent = message;
+
+        toastMessage.textContent = message;
+
         bootstrap.Toast.getOrCreateInstance(el, {delay: 3500}).show();
     }
 
+    // Update selected tests
     function render(data) {
         list.innerHTML = '';
 
@@ -165,34 +177,80 @@
         document.getElementById('sendLabButton').disabled = data.count === 0;
     }
 
+    // Add and remove lab tests
     async function post(button) {
         button.disabled = true;
+
         try {
             const response = await fetch(button.dataset.url, {
                 method: 'POST',
                 headers: {'X-CSRFToken': csrfToken},
             });
+
             const data = await response.json();
+
             if (!response.ok || !data.success) {
                 throw new Error(data.message || 'Something went wrong.');
             }
+
             render(data);
+            showToast(data.message, 'success');
+
         } catch (error) {
             showToast(error.message || 'Something went wrong.', 'danger');
+
         } finally {
             button.disabled = false;
         }
     }
 
+    // Handle Add and Remove clicks
     document.addEventListener('click', function (e) {
         const btn = e.target.closest('.addLabTest, .removeLabTest');
+
         if (btn) post(btn);
     });
 
-    document.getElementById('sendLabForm').addEventListener('submit', function () {
-        document.getElementById('sendLabButton').disabled = true;
+    // Send lab request using AJAX
+    document.getElementById('sendLabForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const form = this;
+        const button = document.getElementById('sendLabButton');
+
+        button.disabled = true;
+        button.innerText = 'Sending...';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Something went wrong.');
+            }
+
+            showToast(data.message, 'success');
+            render({
+                tests: [],
+                count: 0,
+                total: 0
+            });
+
+        } catch (error) {
+            showToast(error.message || 'Something went wrong.', 'danger');
+
+        } finally {
+            button.disabled = false;
+            button.innerText = 'Send Lab Request';
+        }
     });
+
 })();
 </script>
+
 
 {% endblock treatment_content %}

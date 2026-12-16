@@ -1,9 +1,10 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth import authenticate, login, logout
+from django.views.decorators.http import require_GET
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.decorators import login_required 
 from .decorators import role_required
-from datetime import timedelta , time
+from datetime import date,  timedelta, datetime, time
 from itertools import groupby
 from django.utils import timezone
 from django.db.models import Sum
@@ -475,8 +476,14 @@ def clinicalNote(request, visit_id):
 
             clinical_note.save()
             request.session.pop(session_key, None)
-            messages.success(request, 'Clinical note saved.')
-            return redirect('clinicalNote',visit_id=visit.id)
+            return JsonResponse({
+                'success' : True,
+                'message' : 'Clinical note saved.'
+            })
+        return JsonResponse({
+            'success' : False,
+            'message' : 'something went wrong!'
+        })
 
     else:
         if clinical_note:
@@ -501,8 +508,21 @@ def add_complaint(request, visit_id):
 
             complaints.append(complaint)
             request.session[f'complaints_{visit_id}'] = complaints
+            return JsonResponse({
+                'success' : True,
+                'message' : 'compainet added successfully',
+                'complaint' : complaint
+            })
 
-    return redirect('clinicalNote',visit_id=visit_id)
+        return JsonResponse({
+            'success' : False,
+            'message': 'Please select a complaint.'
+        })    
+
+    return JsonResponse({
+        'success' : False,
+        'message' : 'something went wrong!'
+    },status = 405)
 
 
 @role_required('Doctor')
@@ -582,7 +602,11 @@ def send_lab_request(request, visit_id):
     lab_cart.pop(str(visit_id), None)
     request.session['lab_cart'] = lab_cart
     messages.success(request, 'Lab request has sent successfully.')
-    return redirect('labRequest', visit_id=visit.id)
+    return JsonResponse({
+        'success' : True,
+        'message' : 'Lab request has sent successfully.'
+    })
+    #return redirect('labRequest', visit_id=visit.id)
 
 
 
@@ -906,13 +930,16 @@ def medicationView(request, visit_id):
             med.visit = visit
             med.save()
 
+            messages.success(request, 'Medication has sent successfully')
             return JsonResponse({
-                'success': True,
-                'message': 'Medication sent successfully.'})
+                'success' : True,
+                'message' : 'Medication has sent successfully',
+            })
         return JsonResponse({
-            'success': False,
-            'errors': form.errors.get_json_data()}, status=400)
-    
+            'success' : False,
+            'message' : 'something went wrong!'
+        })
+
     else:
         form = MedicationForm()
 
@@ -979,8 +1006,16 @@ def referralView(request, visit_id):
                 referral.visit = visit
                 referral.save()
     
-                messages.success(request, 'Referral Saved.')
-                return redirect('referral',visit_id=visit.id)
+                return JsonResponse({
+                    'success' : True,
+                    'message' : 'Referral Saved.'
+                })
+            return JsonResponse({
+                'success' : False,
+                'message' : 'Something went wrong!',
+                'error' : form.KeyError
+            })
+                
     else:
         
             if hasattr(visit, 'referral'):
@@ -1001,6 +1036,211 @@ def referralPrint(request, visit_id):
 
     context = {'visit' : visit, 'referral' : referral , 'vitalSigns' : vitalSigns}
     return render(request, 'doctor/referralprint.html', context) 
+
+
+
+
+def serialize_records(queryset):
+    records = []
+
+    for obj in queryset:
+        record = {}
+
+        for field in obj._meta.concrete_fields:
+            value = getattr(obj, field.name)
+
+            if field.is_relation:
+                value = str(value) if value is not None else ''
+
+            elif isinstance(value, (date, datetime, time)):
+                value = value.isoformat()
+
+            elif isinstance(value, Decimal):
+                value = str(value)
+
+            record[field.verbose_name] = value
+
+        records.append(record)
+
+    return records
+
+@role_required('Doctor')
+@require_GET
+def patientHistorySummary(request, patient_id, visit_id):
+
+    patient = get_object_or_404(Patient, id=patient_id)
+
+    current_visit = get_object_or_404(
+        Visit,
+        id=visit_id,
+        patient=patient
+    )
+
+    # Previous visits only
+    previous_visits = Visit.objects.filter(
+        patient=patient
+    ).filter(
+        Q(visit_date__lt=current_visit.visit_date) |
+        Q(visit_date=current_visit.visit_date, id__lt=current_visit.id)
+    ).order_by('-visit_date', '-id')
+
+    history = []
+
+    for visit in previous_visits:
+
+        # Vital signs
+        vital = VitalSigns.objects.filter(visit=visit).first()
+
+        vital_data = None
+
+        if vital:
+            vital_data = {
+                'weight': vital.weight,
+                'temperature': vital.temprature,
+                'blood_pressure': vital.blood_pressure,
+                'pulse': vital.pulse,
+                'respiratory': vital.respiratory,
+                'recorded_at': vital.recorded_at.strftime('%d %b %Y %H:%M'),
+            }
+
+        # Clinical note
+        note = ClinicalNote.objects.filter(visit=visit).first()
+
+        note_data = None
+
+        if note:
+            note_data = {
+                'complaint': note.Chief_complaint,
+                'examination': note.physical_examination,
+                'assessment': note.assessment,
+                'plan': note.plan,
+                'created_at': note.created_at.strftime('%d %b %Y %H:%M'),
+            }
+
+        # Laboratory requests and results
+        lab_requests = LabRequest.objects.filter(
+            visit=visit
+        ).select_related('lab_test', 'lab_test__category')
+
+        lab_data = []
+
+        for request_item in lab_requests:
+
+            result = LabResult.objects.filter(
+                lab_request=request_item
+            ).first()
+
+            lab_data.append({
+                'name': request_item.lab_test.name,
+                'category': request_item.lab_test.category.name,
+                'request_status': request_item.status,
+                'result': result.result if result else None,
+                'result_status': result.status if result else None,
+                'completed_at': (
+                    result.completed_at.strftime('%d %b %Y %H:%M')
+                    if result else None
+                ),
+            })
+
+        # Prescriptions
+        prescriptions = Prescription.objects.filter(
+            visit=visit
+        ).select_related('prescription_template').order_by(
+            'prescription_group'
+        )
+
+        prescription_data = [
+            {
+                'name': item.prescription_template.name,
+                'group': item.prescription_group.strftime('%d %b %Y %H:%M'),
+                'prescribed_at': item.prescribed_at.strftime('%d %b %Y %H:%M'),
+            }
+            for item in prescriptions
+        ]
+
+        # Paid medications
+        medications = Medication.objects.filter(
+            visit=visit,
+            status='paid'
+        )
+
+        medication_data = [
+            {
+                'name': item.medication_name,
+                'price': str(item.price),
+                'administered': item.is_administered,
+                'requested_at': item.requested_at.strftime('%d %b %Y %H:%M'),
+            }
+            for item in medications
+        ]
+
+        # Certificate
+        certificate = Certificate.objects.filter(visit=visit).first()
+
+        certificate_data = None
+
+        if certificate:
+            certificate_data = {
+                'diagnosis': certificate.diagnosis,
+                'recommendation': certificate.doctors_recommendation,
+                'days_of_rest': certificate.days_of_rest,
+            }
+
+        # Referral
+        referral = Referral.objects.filter(visit=visit).first()
+
+        referral_data = None
+
+        if referral:
+            referral_data = {
+                'complaint': referral.Chief_complain,
+                'examination': referral.Physical_examination,
+                'diagnosis': referral.dx,
+                'reason': referral.reason_for_rifer,
+            }
+
+        history.append({
+            'visit_id': visit.id,
+            'visit_date': visit.visit_date.strftime('%d %b %Y %H:%M'),
+            'status': visit.status,
+
+            'vitals': vital_data,
+            'clinical_note': note_data,
+            'laboratory': lab_data,
+            'prescriptions': prescription_data,
+            'medications': medication_data,
+            'certificate': certificate_data,
+            'referral': referral_data,
+        })
+
+    return JsonResponse({
+        'success': True,
+        'patient': {
+            'name': patient.name,
+            'card_number': patient.card_number,
+            'age': patient.age,
+            'sex': patient.get_sex_display(),
+            'allergy': patient.allergy,
+        },
+        'total_visits': len(history),
+        'history': history,
+    })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 #Admin views 
@@ -1198,7 +1438,7 @@ from datetime import datetime
 from django.db.models import Q
 from django.db.models import Q, Count, Max, Exists, OuterRef
 
-@roles_required('Admin', 'Reception', 'Nurse', 'Doctor', 'Lab')
+@roles_required('Admin', 'Reception', 'Nurse', 'Doctor')
 def patientHistory(request):
 
     patients = Patient.objects.all()
