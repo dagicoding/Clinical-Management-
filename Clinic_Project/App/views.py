@@ -9,6 +9,8 @@ from itertools import groupby
 from django.utils import timezone
 from django.db.models import Sum
 from django.contrib import messages
+from django.conf import settings
+from django.contrib.sessions.models import Session
 from decimal import Decimal
 from operator import attrgetter
 from . models import *
@@ -16,7 +18,8 @@ from . forms import *
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.db.models import Count, Exists, OuterRef
-from django.db import transaction, IntegrityError
+from django.db import transaction, IntegrityError, OperationalError
+from django.db.models.functions import Lower
 
 
 
@@ -28,11 +31,11 @@ ROLE_ROUTES = [
     ('Lab', 'labrequestview'),
 ]
 
-ROLE_TIMEOUT = timedelta(minutes=30)
+ROLE_STALE_TIMEOUT = timedelta(minutes=settings.ROLE_STALE_TIMEOUT_MINUTES)
+IDLE_LOGOUT = timedelta(minutes=settings.IDLE_LOGOUT_MINUTES)
 
 
 def first_role(user):
-    """Return (role, url_name) for the user's highest-priority role using ONE query."""
     names = set(user.groups.values_list('name', flat=True))
     for role, url_name in ROLE_ROUTES:
         if role in names:
@@ -64,35 +67,39 @@ def login_view(request):
             return render(request, 'login/login.html',
                           {'error': 'Your account has no role assigned.'})
 
-        with transaction.atomic():
-            existing = RoleSession.objects.filter(role=role).first()
+        busy_error = {'error': f'The {role} section is currently being used.'}
 
-            if existing:
-                if existing.last_active < timezone.now() - ROLE_TIMEOUT:
-                    existing.delete()
-                else:
-                    return render(
-                        request,
-                        'login/login.html',
-                        {'error': f'The {role} section is currently being used.'}
-                    )
+        try:
+            with transaction.atomic():
+                existing = RoleSession.objects.filter(role=role).first()
 
-            login(request, user)   
+                if existing:
+                    abandoned = existing.last_active < timezone.now() - ROLE_STALE_TIMEOUT
 
-            try:
-                RoleSession.objects.create(
-                    role=role,
-                    user=user,
-                    session_key=request.session.session_key
-                )
-            except IntegrityError:
-                transaction.set_rollback(True)
-                logout(request)
-                return render(
-                    request,
-                    'login/login.html',
-                    {'error': f'The {role} section is currently being used.'}
-                )
+                    if abandoned:
+                        Session.objects.filter(session_key=existing.session_key).delete()
+                        existing.delete()
+                    else:
+                        return render(request, 'login/login.html', busy_error)
+
+                login(request, user)
+
+                try:
+                    with transaction.atomic():
+                        RoleSession.objects.create(
+                            role=role,
+                            user=user,
+                            session_key=request.session.session_key
+                        )
+                except IntegrityError:
+                    logout(request)
+                    return render(request, 'login/login.html', busy_error)
+        except OperationalError:
+            return render(
+                request,
+                'login/login.html',
+                {'error': 'The system is busy. Please try again in a moment.'}
+            )
 
         return redirect(redirect_url)
 
@@ -113,28 +120,25 @@ def heartbeat(request):
     if not request.user.is_authenticated:
         return JsonResponse({'status': 'logged_out'}, status=401)
 
-    role_session = RoleSession.objects.filter(
-        user=request.user,
-        session_key=request.session.session_key
-    ).first()
+    try:
+        role_session = RoleSession.objects.filter(
+            user=request.user,
+            session_key=request.session.session_key
+        ).first()
 
-    if not role_session:
-        logout(request)
-        return JsonResponse({'status': 'session_expired'}, status=401)
+        if not role_session:
+            logout(request)
+            return JsonResponse({'status': 'session_expired'}, status=401)
 
-    timeout = timezone.now() - timedelta(minutes=30)
+        if role_session.last_active < timezone.now() - IDLE_LOGOUT:
+            role_session.delete()
+            logout(request)
+            return JsonResponse({'status': 'session_expired'}, status=401)
 
-    if role_session.last_active < timeout:
-        role_session.delete()
-        logout(request)
-
-        return JsonResponse(
-            {'status': 'session_expired'},
-            status=401
-        )
-    
-    role_session.last_active = timezone.now()
-    role_session.save(update_fields=['last_active'])
+        role_session.last_active = timezone.now()
+        role_session.save(update_fields=['last_active'])
+    except OperationalError:
+        return JsonResponse({'status': 'busy'}, status=503)
 
     return JsonResponse({'status': 'active'})
 
@@ -769,7 +773,7 @@ def prescription(request, visit_id):
     visit = get_object_or_404(Visit,id=visit_id,status='doctor')
     form = PrescriptionLineForm()
 
-    prescriptions = PrescriptionTemplate.objects.all()
+    prescriptions = PrescriptionTemplate.objects.all().order_by(Lower('name'))
     prescription_cart = request.session.get('prescription_cart',{})
 
     cart = prescription_cart.get(str(visit_id),[])
@@ -1405,10 +1409,9 @@ def othersList(request):
     context = {'others' : others}
     return render(request, 'admin/othersList.html', context)
 
-
 @role_required('Admin')
 def prescriptionsedit(request):
-    lines = PrescriptionTemplate.objects.all()
+    lines = PrescriptionTemplate.objects.all().order_by(Lower('name'))
     context = {'lines' : lines}
     return render(request, 'admin/prescriptions.html', context)
 

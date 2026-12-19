@@ -118,7 +118,7 @@
 
     let lastActivity = Date.now();
 
-const inactivityLimit = 30 * 60 * 1000;
+const inactivityLimit = {{ idle_logout_ms|default:1800000 }};
 
 function getCookie(name) {
     let cookieValue = null;
@@ -180,7 +180,7 @@ function checkSession() {
     }, { passive: true });
 });
 
-setInterval(checkSession, 2 * 60 * 1000);
+setInterval(checkSession, {{ heartbeat_interval_ms|default:60000 }});
 
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {

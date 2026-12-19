@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.cache import cache
 
 from .models import *
@@ -44,3 +45,11 @@ def reception_counts(request):
 
     keys = {k for r in roles for k in COUNTERS[r]}
     return {k: _count(k) for k in keys}
+
+
+def session_timing(request):
+    """Expose the timing settings (in milliseconds) to the layout templates."""
+    return {
+        'idle_logout_ms': settings.IDLE_LOGOUT_MINUTES * 60 * 1000,
+        'heartbeat_interval_ms': settings.HEARTBEAT_INTERVAL_SECONDS * 1000,
+    }

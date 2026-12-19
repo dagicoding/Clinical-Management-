@@ -8,6 +8,25 @@
     <link rel="icon" type="image/x-icon" href="{% static 'images/icon.png' %}">
     <link rel="stylesheet" href="{% static 'styles/bootstrap5.3.8/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
+    <style>
+    #ajaxToast.text-bg-success {
+        background: linear-gradient(135deg, #60BD13) !important;
+        color: #ffffff !important;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(96, 189, 19, 0.25);
+    }
+    
+    #ajaxToast.text-bg-success .toast-body {
+        color: #ffffff;
+        font-weight: 500;
+        padding: 15px;
+    }
+    
+    #ajaxToast.text-bg-success .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.9;
+    </style>
 </head>
 <body>
 <div class="container-fluid">
@@ -127,7 +146,7 @@
 
     let lastActivity = Date.now();
 
-const inactivityLimit = 30 * 60 * 1000;
+const inactivityLimit = {{ idle_logout_ms|default:1800000 }};
 
 function getCookie(name) {
     let cookieValue = null;
@@ -189,7 +208,7 @@ function checkSession() {
     }, { passive: true });
 });
 
-setInterval(checkSession, 2 * 60 * 1000);
+setInterval(checkSession, {{ heartbeat_interval_ms|default:60000 }});
 
 
 document.addEventListener('visibilitychange', () => {

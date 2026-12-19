@@ -76,6 +76,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'App.context_processors.reception_counts',
+                'App.context_processors.session_timing',
             ],
         },
     },
@@ -91,6 +92,7 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {'timeout': 20},
     }
 }
 
@@ -153,3 +155,11 @@ EMAIL_HOST_PASSWORD = 'yiqmaxzdedooisdc'
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 DAILY_REPORT_RECIPIENTS = ['dagiteach@gmail.com']
+
+
+
+
+ROLE_STALE_TIMEOUT_MINUTES = 5
+IDLE_LOGOUT_MINUTES = 30
+HEARTBEAT_INTERVAL_SECONDS = 60
+ROLE_TOUCH_INTERVAL_SECONDS = 60

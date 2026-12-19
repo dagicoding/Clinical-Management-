@@ -1,16 +1,21 @@
 from functools import wraps
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import OperationalError
 from django.shortcuts import redirect
 from django.utils import timezone
 
 from .models import RoleSession
 
-SESSION_TIMEOUT = timedelta(minutes=30)
-TOUCH_INTERVAL = timedelta(seconds=60)
+# The owner of a role session is only logged out after this much inactivity.
+# (Another user may take the role over sooner - see ROLE_STALE_TIMEOUT_MINUTES
+# in settings and login_view.)
+SESSION_TIMEOUT = timedelta(minutes=settings.IDLE_LOGOUT_MINUTES)
+TOUCH_INTERVAL = timedelta(seconds=settings.ROLE_TOUCH_INTERVAL_SECONDS)
 
 
 def _check(request, allowed_roles):
@@ -42,6 +47,14 @@ def _check(request, allowed_roles):
         role_session.delete()
         logout(request)
         return redirect('login')
+
+    # Normal activity also keeps the role "alive", not only the heartbeat.
+    # Throttled so we do not write to the database on every request.
+    if role_session.last_active < now - TOUCH_INTERVAL:
+        try:
+            RoleSession.objects.filter(pk=role_session.pk).update(last_active=now)
+        except OperationalError:
+            pass  # database busy; the next heartbeat/request will refresh it
 
     return None
 
